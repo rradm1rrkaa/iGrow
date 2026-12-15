@@ -1,0 +1,102 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { activateProgram, createEmpty, createFromTemplate, deleteProgram } from "@/actions/programs";
+import { ActionButton } from "@/components/action-button";
+import { TEMPLATES } from "@/data/templates";
+import { WEEKDAYS_SHORT, weekdayOf } from "@/lib/dates";
+import { count, fmt } from "@/lib/format";
+import { repsLabel } from "@/lib/plan";
+import { getPrograms } from "@/lib/programs";
+import { requireProfile } from "@/lib/session";
+
+export const metadata: Metadata = { title: "Программа" };
+
+export default async function Page() {
+  const profile = await requireProfile();
+  const all = await getPrograms(profile.userId);
+  const active = all.find((p) => p.active);
+  const others = all.filter((p) => !p.active);
+  const today = weekdayOf(profile.today);
+  return (
+    <div className="space-y-10">
+      {active ? (
+        <section>
+          <h1 className="h1">{active.name}</h1>
+          <p className="mb-4 mt-1 text-muted">Активная программа</p>
+          <Link href={`/program/${active.id}`} className="btn btn-main mb-5 w-full">Изменить программу</Link>
+          {active.days.length === 0 && <p className="card">В программе пока нет дней. Нажмите «Изменить программу» и добавьте первый.</p>}
+          <ul className="space-y-3">
+            {active.days.map((d) => (
+              <li key={d.weekday}>
+                <details className="card group" open={d.weekday === today}>
+                  <summary className="flex list-none items-center gap-4">
+                    <span className={`num grid size-12 flex-none place-items-center rounded-2xl text-2xl ${d.weekday === today ? "bg-accent text-on-accent" : "bg-raised"}`}>{WEEKDAYS_SHORT[d.weekday - 1]}</span>
+                    <span className="min-w-0">
+                      <span className="block font-bold">{d.name}</span>
+                      <span className="text-sm text-muted">{count(d.items.length, "упражнение", "упражнения", "упражнений")}{d.weekday === today && ", сегодня"}</span>
+                    </span>
+                  </summary>
+                  <ul className="mt-4 divide-y divide-line">
+                    {d.items.map((i) => (
+                      <li key={i.exerciseId} className="flex items-baseline justify-between gap-3 py-2.5">
+                        <Link href={`/exercises/${i.exerciseId}`} className="underline decoration-line underline-offset-4">{i.name}</Link>
+                        <span className="num flex-none text-xl">{i.sets}×{repsLabel(i)}{i.weight !== null && <span className="text-muted"> {fmt(i.weight, 2)} кг</span>}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : (
+        <header>
+          <h1 className="h1">Выберите программу</h1>
+          <p className="mt-2 text-muted">Шаблон скопируется к вам, и его можно менять как угодно.</p>
+        </header>
+      )}
+
+      {others.length > 0 && (
+        <section>
+          <h2 className="h2 mb-3">Другие мои программы</h2>
+          <ul className="space-y-3">
+            {others.map((p) => (
+              <li key={p.id} className="card">
+                <p className="font-bold">{p.name}</p>
+                <p className="mb-4 text-sm text-muted">{count(p.days.length, "день", "дня", "дней")} в неделю</p>
+                <div className="flex flex-wrap gap-2">
+                  <ActionButton className="btn btn-sm btn-main" action={activateProgram.bind(null, p.id)}>Сделать активной</ActionButton>
+                  <Link href={`/program/${p.id}`} className="btn btn-sm">Изменить</Link>
+                  <ActionButton className="btn btn-sm btn-danger" action={deleteProgram.bind(null, p.id)}
+                    confirm={{ title: "Удалить программу?", text: `«${p.name}» удалится навсегда. История тренировок останется.`, yes: "Удалить" }}>Удалить</ActionButton>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <section>
+        <h2 className="h2 mb-3">{active ? "Начать по другому шаблону" : "Шаблоны"}</h2>
+        <ul className="space-y-3">
+          {TEMPLATES.map((t) => (
+            <li key={t.id} className="card">
+              <div className="flex items-start justify-between gap-3">
+                <h3 className="text-lg font-bold">{t.name}</h3>
+                <span className="num flex-none text-2xl text-accent-ink">{count(t.days.length, "день", "дня", "дней")}</span>
+              </div>
+              <p className="mt-1 text-muted">{t.about}</p>
+              <p className="my-4 flex flex-wrap gap-1.5" aria-label="Дни тренировок">
+                {WEEKDAYS_SHORT.map((d, i) => (
+                  <span key={d} className={`grid size-9 place-items-center rounded-xl text-sm font-semibold ${t.days.some((x) => x.weekday === i + 1) ? "bg-accent text-on-accent" : "bg-raised text-muted"}`}>{d}</span>
+                ))}
+              </p>
+              <ActionButton className="btn w-full" action={createFromTemplate.bind(null, t.id)}>Выбрать эту программу</ActionButton>
+            </li>
+          ))}
+        </ul>
+        <ActionButton className="btn mt-4 w-full" action={createEmpty}>Создать с нуля</ActionButton>
+      </section>
+    </div>
+  );
+}

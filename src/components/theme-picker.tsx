@@ -8,7 +8,7 @@ export function ThemePicker({ current }: { current: string }) {
   const [, start] = useTransition();
   function pick(t: (typeof THEMES)[number]) {
     setActive(t.id);
-    document.documentElement.dataset.theme = t.id;
+    document.documentElement.setAttribute("data-theme", t.id);
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", t.bg);
     start(() => setTheme(t.id));
   }

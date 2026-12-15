@@ -25,10 +25,10 @@ export default async function Page({ params }: Props) {
         <h1 className="h1">{e.name}</h1>
       </div>
       {e.photos.length ? (
-        <div className="grid grid-cols-2 gap-2">
+        <div className="no-bar -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4" tabIndex={0} role="group" aria-label="Фото техники">
           {e.photos.map((p, i) => (
-            <figure key={p}>
-              <ExercisePhoto photo={p} name={`${e.name}, ${i ? "конец" : "начало"} движения`} className="aspect-[4/5] w-full rounded-3xl" />
+            <figure key={p} className="w-[86%] flex-none snap-center">
+              <ExercisePhoto photo={p} name={`${e.name}, ${i ? "конец" : "начало"} движения`} className="aspect-[3/2] w-full rounded-3xl" />
               <figcaption className="mt-2 text-sm text-muted">{i ? "Вторая фаза" : "Первая фаза"}</figcaption>
             </figure>
           ))}

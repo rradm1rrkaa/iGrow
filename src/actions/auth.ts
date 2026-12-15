@@ -10,10 +10,11 @@ const Email = z.string().trim().toLowerCase().pipe(z.email("Проверьте e
 const Password = z.string().min(8, "Пароль должен быть не короче 8 символов").max(128, "Пароль слишком длинный");
 
 function explain(error: { code?: string; message?: string; status?: number }) {
-  const code = error.code ?? "";
-  if (code.startsWith("USER_ALREADY_EXISTS")) return "Такой email уже зарегистрирован. Войдите или восстановите пароль.";
-  if (code === "INVALID_EMAIL_OR_PASSWORD") return "Неверный email или пароль.";
-  if (code === "INVALID_TOKEN") return "Ссылка устарела. Запросите новую.";
+  // Neon Auth отдаёт коды и в своём стиле (invalid_credentials), и в стиле Better Auth (USER_ALREADY_EXISTS)
+  const code = (error.code ?? "").toLowerCase();
+  if (code.includes("already_exists") || code === "email_exists") return "Такой email уже зарегистрирован. Войдите или восстановите пароль.";
+  if (code === "invalid_credentials" || code === "invalid_email_or_password") return "Неверный email или пароль.";
+  if (code.includes("token") || code === "bad_jwt") return "Ссылка устарела. Запросите новую.";
   if (error.status === 429) return "Слишком много попыток. Подождите минуту и попробуйте снова.";
   console.error("auth error", code, error.status, error.message);
   return "Не получилось. Проверьте интернет и попробуйте ещё раз.";
