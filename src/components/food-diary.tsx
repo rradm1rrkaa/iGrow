@@ -75,7 +75,7 @@ function AddFood({ date, meal, list, onClose }: { date: string; meal: Meal; list
         <Stepper big label="Граммы" value={grams} onChange={setGrams} step={10} min={1} max={5000} />
         {food.measures.length > 0 && (
           <div>
-            <span className="label">Добавить мерой</span>
+            <span className="label">Порция в удобных мерах</span>
             <div className="flex flex-wrap gap-2">
               {food.measures.map((m) => [1, 2, 3].map((n) => <button key={m.label + n} type="button" className="chip !bg-raised" onClick={() => setGrams(toText(m.grams * n))}>{n} × {m.label}</button>))}
             </div>

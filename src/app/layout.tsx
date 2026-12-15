@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Golos_Text, Sofia_Sans_Extra_Condensed } from "next/font/google";
 import { cookies } from "next/headers";
 import { getTheme } from "@/lib/themes";
+import { Pwa } from "@/components/pwa";
 import "./globals.css";
 
 const body = Golos_Text({ variable: "--font-body", subsets: ["latin", "cyrillic"] });
@@ -24,7 +25,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const theme = await currentTheme();
   return (
     <html lang="ru" data-theme={theme.id} className={`${body.variable} ${num.variable} antialiased`}>
-      <body className="min-h-dvh">{children}</body>
+      <body className="min-h-dvh">{children}<Pwa /></body>
     </html>
   );
 }

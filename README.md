@@ -1,36 +1,58 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# iGrow
 
-## Getting Started
+Фитнес-портал и дневник тренировок. No pain — no gain.
 
-First, run the development server:
+Сайт: https://igrow-ochre.vercel.app
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Что умеет
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- **Регистрация и профиль**: вход по email, восстановление пароля, анкета, четыре темы.
+- **Упражнения**: 55 упражнений с фото, техникой, ошибками и заменами; фильтр по мышцам и поиск.
+- **Программа**: пять шаблонов или своя с нуля; перетаскивание, замена, подходы, повторы, вес, RIR, отдых.
+- **Тренировка**: план и прошлый результат рядом, круглый таймер отдыха, черновик переживает перезагрузку и потерю сети.
+- **Прогресс**: графики весов и веса тела, изменение к прошлой тренировке, история с правкой, ввод задним числом.
+- **Калории**: норма по Миффлину — Сан Жеору, дневник еды, 115 продуктов (сырые и готовые отдельно), свои продукты.
+- **Самочувствие**: крепатура, отдых, пауза по болезни с плавным возвращением, разгрузка.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Стек
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Next.js 16 (App Router), TypeScript, Tailwind CSS 4, Neon PostgreSQL, Drizzle ORM, Neon Auth, Recharts, dnd-kit. Деплой на Vercel.
 
-## Learn More
+## Запуск с нуля
 
-To learn more about Next.js, take a look at the following resources:
+Нужен Node.js 20.9 или новее.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+1. **Скачайте проект.** `git clone https://github.com/rradm1rrkaa/iGrow.git`, затем `cd iGrow` и `npm install`.
+2. **Создайте базу.** Зарегистрируйтесь на [console.neon.tech](https://console.neon.tech) и нажмите New Project. Регион лучше взять Frankfurt.
+3. **Включите вход.** В проекте Neon откройте раздел Auth и включите Neon Auth. Скопируйте Auth URL.
+4. **Заполните настройки.** Скопируйте `.env.example` в `.env.local` и впишите:
+   - `DATABASE_URL`: кнопка Connect в Neon, вариант Pooled connection;
+   - `NEON_AUTH_BASE_URL`: Auth URL из шага 3;
+   - `NEON_AUTH_COOKIE_SECRET`: любая случайная строка от 32 символов.
+5. **Создайте таблицы.** `npm run db:migrate`
+6. **Залейте упражнения и продукты.** `npm run db:seed`
+7. **Запустите.** `npm run dev` и откройте http://localhost:3000
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### Демо-история
 
-## Deploy on Vercel
+Зарегистрируйтесь на сайте, заполните анкету, впишите свой email в `DEMO_EMAIL` в `.env.local` и снова выполните `npm run db:seed`. История попадёт только в этот аккаунт. Повторный запуск ничего не задваивает.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Деплой на Vercel
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. Импортируйте репозиторий на [vercel.com/new](https://vercel.com/new).
+2. Добавьте три переменные: `DATABASE_URL`, `NEON_AUTH_BASE_URL`, `NEON_AUTH_COOKIE_SECRET`.
+3. После деплоя добавьте адрес сайта (с `https://`, без слеша в конце) в Neon: Auth, раздел доверенных доменов. Без этого не сработает восстановление пароля.
+
+## Устройство
+
+| Папка | Что внутри |
+|---|---|
+| `src/app` | Страницы |
+| `src/actions` | Серверные действия: вся запись в базу |
+| `src/lib` | Правила: план дня, прогресс, питание, сессия |
+| `src/data` | Упражнения, продукты, шаблоны, фразы |
+| `src/db`, `drizzle` | Схема и миграции |
+
+**Безопасность данных.** База доступна только с сервера. `user_id` берётся из подписанной сессии (`src/lib/session.ts`) и участвует в каждом чтении, изменении и удалении.
+
+Фото упражнений: [free-exercise-db](https://github.com/yuhonas/free-exercise-db), public domain. Пищевая ценность: ориентир USDA FoodData Central, местные блюда приблизительно.
