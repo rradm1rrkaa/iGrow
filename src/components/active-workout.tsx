@@ -40,6 +40,8 @@ export function ActiveWorkout({ userId, plan, exercises, last }: { userId: strin
 
   if (result) return <Done {...result} />;
   if (draft === undefined) return <p className="py-10 text-muted" role="status">Открываем тренировку</p>;
+  // Во время болезни не даём продолжать и начатое: черновик дождётся «Мне лучше»
+  if (plan.kind === "frozen") return <Nothing plan={plan} hasDraft={!!draft} />;
   const toItem = (i: PlanItem, n: number): DraftItem => ({ ...i, key: `${i.exerciseId}-${n}-${Date.now()}`, skipped: false, done: [], last: last[i.exerciseId] ?? null });
 
   if (!draft) {
@@ -211,12 +213,12 @@ export function ActiveWorkout({ userId, plan, exercises, last }: { userId: strin
   );
 }
 
-function Nothing({ plan }: { plan: DayPlan }) {
+function Nothing({ plan, hasDraft }: { plan: DayPlan; hasDraft?: boolean }) {
   const frozen = plan.kind === "frozen";
   return (
     <div className="pt-8">
       <h1 className="h1">{frozen ? "Программа на паузе" : "Сегодня отдых"}</h1>
-      <p className="my-5 text-muted">{frozen ? "Вы отметили, что приболели. Отметьте, когда станет лучше, и программа продолжится мягко." : "По программе тренировки нет. Можно выбрать любой день программы вручную."}</p>
+      <p className="my-5 text-muted">{frozen ? "Вы отметили, что приболели. Отметьте, когда станет лучше, и программа продолжится мягко." + (hasDraft ? " Начатая тренировка сохранена." : "") : "По программе тренировки нет. Можно выбрать любой день программы вручную."}</p>
       {frozen ? <Link href="/wellbeing" className="btn btn-main w-full">Самочувствие</Link> : <Link href="/program" className="btn btn-main w-full">Выбрать день</Link>}
       <Link href="/" className="btn mt-3 w-full">На главную</Link>
     </div>

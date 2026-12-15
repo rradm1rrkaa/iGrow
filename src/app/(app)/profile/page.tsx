@@ -1,8 +1,12 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
+import Link from "next/link";
 import { signOut } from "@/actions/auth";
+import { activateProgram } from "@/actions/programs";
+import { ActionButton } from "@/components/action-button";
 import { ProfileForm } from "@/components/profile-form";
 import { ThemePicker } from "@/components/theme-picker";
+import { getPrograms } from "@/lib/programs";
 import { requireProfile, requireUser } from "@/lib/session";
 import { getTheme } from "@/lib/themes";
 
@@ -13,6 +17,7 @@ export default async function Page() {
   const p = await requireProfile();
   const user = await requireUser();
   const jar = await cookies();
+  const plans = await getPrograms(p.userId);
   return (
     <div className="space-y-8">
       <header>
@@ -22,6 +27,20 @@ export default async function Page() {
       <section>
         <h2 className="h2 mb-3">Тема</h2>
         <ThemePicker current={getTheme(jar.get("theme")?.value).id} />
+      </section>
+      <section>
+        <h2 className="h2 mb-3">Мои планы</h2>
+        {plans.length > 0 && (
+          <ul className="card mb-3 divide-y divide-line !py-2">
+            {plans.map((x) => (
+              <li key={x.id} className="flex min-h-14 items-center justify-between gap-3 py-2">
+                <Link href={`/program/${x.id}`} className="font-bold underline decoration-line underline-offset-4">{x.name}</Link>
+                {x.active ? <span className="flex-none text-accent-ink">Активный</span> : <ActionButton className="btn btn-sm flex-none" action={activateProgram.bind(null, x.id)}>Сделать активным</ActionButton>}
+              </li>
+            ))}
+          </ul>
+        )}
+        <Link href="/program" className="btn w-full">{plans.length ? "Все программы и шаблоны" : "Выбрать программу"}</Link>
       </section>
       <section>
         <h2 className="h2 mb-3">Мои данные</h2>
