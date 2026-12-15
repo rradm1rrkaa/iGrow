@@ -7,17 +7,18 @@ import { z } from "zod";
 import { TEMPLATES } from "@/data/templates";
 import { db } from "@/db";
 import { exercises, programDays, programExercises, programs } from "@/db/schema";
+import { LIMITS } from "@/lib/limits";
 import { requireProfile, requireUser } from "@/lib/session";
 
 const Item = z.object({
-  exerciseId: z.string().max(60), sets: z.number().int().min(1).max(12),
-  repsMin: z.number().int().min(1).max(600), repsMax: z.number().int().min(1).max(600),
-  weight: z.number().min(0).max(600).nullable(), rir: z.string().trim().max(8), restSec: z.number().int().min(15).max(900),
+  exerciseId: z.string().max(60), sets: z.number().int().min(1).max(LIMITS.sets),
+  repsMin: z.number().int().min(1).max(LIMITS.seconds), repsMax: z.number().int().min(1).max(LIMITS.seconds),
+  weight: z.number().min(0).max(LIMITS.weight, `Впишите допустимый вес: до ${LIMITS.weight} кг`).nullable(), rir: z.string().trim().max(8), restSec: z.number().int().min(15).max(LIMITS.rest),
 }).refine((i) => i.repsMin <= i.repsMax, "Повторы «от» должны быть не больше «до»");
 const Input = z.object({
-  name: z.string().trim().min(1, "Назовите программу").max(60),
+  name: z.string().trim().min(1, "Назовите программу").max(LIMITS.name, `Название: до ${LIMITS.name} символов`),
   days: z.array(z.object({
-    weekday: z.number().int().min(1).max(7), name: z.string().trim().min(1, "Назовите каждый день").max(60), items: z.array(Item).max(25),
+    weekday: z.number().int().min(1).max(7), name: z.string().trim().min(1, "Назовите каждый день").max(LIMITS.name, `Название дня: до ${LIMITS.name} символов`), items: z.array(Item).max(25),
   })).max(7).refine((d) => new Set(d.map((x) => x.weekday)).size === d.length, "Два дня назначены на один день недели"),
 });
 export type ProgramInput = z.input<typeof Input>;
@@ -70,8 +71,10 @@ export async function saveProgram(id: string, input: ProgramInput): Promise<{ er
   if (!mine) return { error: "Программа не найдена" };
   const ids = [...new Set(parsed.data.days.flatMap((d) => d.items.map((i) => i.exerciseId)))];
   if (ids.length) {
-    const found = await db.select({ n: sql<number>`count(*)::int` }).from(exercises).where(inArray(exercises.id, ids));
-    if (found[0].n !== ids.length) return { error: "Одного из упражнений нет в базе" };
+    const found = await db.select({ id: exercises.id, kind: exercises.kind }).from(exercises).where(inArray(exercises.id, ids));
+    if (found.length !== ids.length) return { error: "Одного из упражнений нет в базе" };
+    const timed = new Set(found.filter((e) => e.kind === "time").map((e) => e.id));
+    if (parsed.data.days.some((d) => d.items.some((i) => !timed.has(i.exerciseId) && i.repsMax > LIMITS.planReps))) return { error: `Повторы: от 1 до ${LIMITS.planReps}` };
   }
   const { rows, items } = dayRows(id, parsed.data.days);
   await db.batch([

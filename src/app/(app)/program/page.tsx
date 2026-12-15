@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { activateProgram, createEmpty, createFromTemplate, deleteProgram } from "@/actions/programs";
+import { Fold } from "@/components/collapse";
 import { ActionButton } from "@/components/action-button";
 import { TEMPLATES } from "@/data/templates";
 import { WEEKDAYS_SHORT, weekdayOf } from "@/lib/dates";
@@ -28,15 +29,15 @@ export default async function Page() {
           <ul className="space-y-3">
             {active.days.map((d) => (
               <li key={d.weekday}>
-                <details className="card group" open={d.weekday === today}>
-                  <summary className="flex list-none items-center gap-4">
+                <Fold initial={d.weekday === today} summary={
+                  <span className="flex items-center gap-4">
                     <span className={`num grid size-12 flex-none place-items-center rounded-2xl text-2xl ${d.weekday === today ? "bg-accent text-on-accent" : "bg-raised"}`}>{WEEKDAYS_SHORT[d.weekday - 1]}</span>
                     <span className="min-w-0">
-                      <span className="block font-bold">{d.name}</span>
+                      <span className="block break-words font-bold">{d.name}</span>
                       <span className="text-sm text-muted">{count(d.items.length, "упражнение", "упражнения", "упражнений")}{d.weekday === today && ", сегодня"}</span>
                     </span>
-                  </summary>
-                  <ul className="mt-4 divide-y divide-line">
+                  </span>}>
+                  <ul className="divide-y divide-line">
                     {d.items.map((i) => (
                       <li key={i.exerciseId} className="flex items-baseline justify-between gap-3 py-2.5">
                         <Link href={`/exercises/${i.exerciseId}`} className="underline decoration-line underline-offset-4">{i.name}</Link>
@@ -45,7 +46,7 @@ export default async function Page() {
                     ))}
                   </ul>
                   {d.items.length > 0 && !profile.frozenSince && <Link href={`/workout?day=${d.weekday}`} className="btn mt-3 w-full">Начать эту тренировку</Link>}
-                </details>
+                </Fold>
               </li>
             ))}
           </ul>
@@ -63,7 +64,7 @@ export default async function Page() {
           <ul className="space-y-3">
             {others.map((p) => (
               <li key={p.id} className="card">
-                <p className="font-bold">{p.name}</p>
+                <p className="break-words font-bold">{p.name}</p>
                 <p className="mb-4 text-sm text-muted">{count(p.days.length, "день", "дня", "дней")} в неделю</p>
                 <div className="flex flex-wrap gap-2">
                   <ActionButton className="btn btn-sm btn-main" action={activateProgram.bind(null, p.id)}>Сделать активной</ActionButton>

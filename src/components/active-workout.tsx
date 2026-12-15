@@ -1,5 +1,5 @@
 "use client";
-import { Check, ChevronLeft, TimerIcon } from "lucide-react";
+import { Check, ChevronLeft, MessageSquare, TimerIcon } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState, useTransition } from "react";
 import { saveWorkout, type Summary } from "@/actions/workouts";
@@ -10,7 +10,8 @@ import { modeOf, PHASES, repsLabel, type DayPlan, type PlanItem } from "@/lib/pl
 import type { LastTime } from "@/lib/workouts";
 import { Barbell } from "./barbell";
 import { useDraft, writeDraft, type Draft, type DraftItem, type SetRow } from "./draft";
-import { ExerciseBrowser } from "./exercise-browser";
+import { ExercisePicker } from "./exercise-picker";
+import { NoteSheet } from "./note-sheet";
 import { ExercisePhoto } from "./exercise-photo";
 import { RestTimer, startTimer, unlockSound } from "./rest-timer";
 import { SetSheet } from "./set-sheet";
@@ -22,7 +23,7 @@ export const setText = (s: SetRow, kind: string) => (kind === "time" ? `${s.reps
 
 export function ActiveWorkout({ userId, plan, exercises, last }: { userId: string; plan: DayPlan; exercises: ExerciseLite[]; last: Record<string, LastTime> }) {
   const draft = useDraft(userId);
-  const [sheet, setSheet] = useState<null | "set" | "replace" | "add" | "finish" | "cancel" | { edit: number }>(null);
+  const [sheet, setSheet] = useState<null | "set" | "replace" | "add" | "finish" | "cancel" | "note" | { edit: number }>(null);
   const [error, setError] = useState("");
   const [result, setResult] = useState<(Summary & { duration: number; name: string }) | null>(null);
   const [busy, start] = useTransition();
@@ -98,7 +99,7 @@ export function ActiveWorkout({ userId, plan, exercises, last }: { userId: strin
       const same = (e.kind === "time") === (item.kind === "time");
       const next = fromBase(e, same ? item : { ...item, repsMin: e.kind === "time" ? 30 : 8, repsMax: e.kind === "time" ? 60 : 12 });
       // Записанные подходы остаются за старым упражнением, новое встаёт следом
-      if (item.done.length) set({ items: [...d.items.slice(0, d.current), { ...item, skipped: true }, { ...next, sets: Math.max(1, item.sets - item.done.length) }, ...d.items.slice(d.current + 1)], current: d.current + 1 });
+      if (item.done.length || item.note) set({ items: [...d.items.slice(0, d.current), { ...item, skipped: true }, { ...next, sets: Math.max(1, item.sets - item.done.length) }, ...d.items.slice(d.current + 1)], current: d.current + 1 });
       else set({ items: d.items.map((i, n) => (n === d.current ? next : i)) });
     } else {
       const timed = e.kind === "time";
@@ -113,6 +114,7 @@ export function ActiveWorkout({ userId, plan, exercises, last }: { userId: strin
       const res = await saveWorkout({
         id: d.id, name: d.name, date: d.date, durationSec: duration, mode: modeOf(d.phase), light: d.phase === "light",
         items: d.items.filter((i) => i.done.length).map((i) => ({ exerciseId: i.exerciseId, sets: i.done })),
+        notes: d.items.filter((i) => i.note).map((i) => ({ exerciseId: i.exerciseId, text: i.note! })),
       });
       if (res.error || !res.summary) return setError(res.error ?? "Не удалось сохранить");
       setResult({ ...res.summary, duration, name: d.name });
@@ -145,6 +147,8 @@ export function ActiveWorkout({ userId, plan, exercises, last }: { userId: strin
         <p className="mt-2 text-muted">{item.kind === "time" ? "Держитесь, сколько сможете" : `Запас: RIR ${item.rir || "2"}`}</p>
         {item.equipment.startsWith("Штанга") && planWeight ? <div className="mt-3"><Barbell kg={planWeight} /></div> : null}
         <p className="mt-3">{item.last ? <><span className="text-muted">Прошлый раз, {fmtShort(item.last.date)}: </span><b>{item.last.sets.map((s) => setText(s, item.kind)).join(", ")}</b></> : <span className="text-muted">Первый раз: подберите вес, чтобы осталось 2–3 повтора в запасе.</span>}</p>
+        {item.last?.note && <p className="mt-1 break-words text-muted">Комментарий в тот раз: {item.last.note}</p>}
+        {item.note && <p className="mt-3 flex gap-2 rounded-2xl bg-surface px-4 py-3"><MessageSquare size={18} className="mt-1 flex-none text-muted" aria-hidden /><span className="min-w-0 break-words"><span className="sr-only">Комментарий: </span>{item.note}</span></p>}
 
         {item.done.length > 0 && (
           <ul className="mt-4 flex flex-wrap gap-2" aria-label="Записанные подходы">
@@ -169,6 +173,7 @@ export function ActiveWorkout({ userId, plan, exercises, last }: { userId: strin
           <button type="button" className="btn" onClick={() => setSheet("replace")}>Заменить</button>
           <button type="button" className="btn" disabled={finished(item)} onClick={() => { const items = d.items.map((i, n) => (n === d.current ? { ...i, skipped: true } : i)); set({ items, current: nextOpen(items) }); }}>Пропустить</button>
           <button type="button" className="btn" disabled={!!d.timer} onClick={() => { unlockSound(); set({ timer: startTimer(item.restSec) }); scrollTo({ top: 0 }); }}><TimerIcon size={18} aria-hidden />Таймер</button>
+          <button type="button" className="btn col-span-2" onClick={() => setSheet("note")}><MessageSquare size={18} aria-hidden />{item.note ? "Изменить комментарий" : "Комментарий"}</button>
         </div>
       </section>
 
@@ -179,7 +184,7 @@ export function ActiveWorkout({ userId, plan, exercises, last }: { userId: strin
             <li key={i.key}>
               <button type="button" aria-current={n === d.current || undefined} onClick={() => { set({ current: n }); scrollTo({ top: 0 }); }}
                 className={`flex min-h-13 w-full items-center justify-between gap-3 rounded-2xl px-4 py-2 text-left ${n === d.current ? "bg-surface font-bold" : ""} ${i.skipped ? "text-muted line-through" : ""}`}>
-                <span>{i.name}</span><span className={`num flex-none text-xl ${finished(i) && !i.skipped ? "text-up" : "text-muted"}`}>{i.done.length}/{total(i)}</span>
+                <span className="min-w-0 flex-1">{i.name}{i.note && <MessageSquare size={15} className="ml-2 inline text-muted" aria-label="есть комментарий" />}</span><span className={`num flex-none text-xl ${finished(i) && !i.skipped ? "text-up" : "text-muted"}`}>{i.done.length}/{total(i)}</span>
               </button>
             </li>
           ))}
@@ -195,12 +200,10 @@ export function ActiveWorkout({ userId, plan, exercises, last }: { userId: strin
         onSave={(s) => { patchItem({ done: item.done.map((x, n) => (n === sheet.edit ? s : x)) }); setSheet(null); }}
         onDelete={() => { patchItem({ done: item.done.filter((_, n) => n !== sheet.edit) }); setSheet(null); }} onClose={() => setSheet(null)} />}
       {(sheet === "replace" || sheet === "add") && (
-        <Sheet title={sheet === "replace" ? "Чем заменить" : "Добавить упражнение"} onClose={() => setSheet(null)}>
-          <div className="[&_.chip[aria-pressed=false]]:bg-raised [&_li>button]:bg-raised">
-            <ExerciseBrowser items={exercises.filter((e) => !d.items.some((i) => i.exerciseId === e.id))} onPick={pick} initialMuscle={sheet === "replace" ? item.muscle : undefined} />
-          </div>
-        </Sheet>
+        <ExercisePicker title={sheet === "replace" ? "Чем заменить" : "Добавить упражнение"} onClose={() => setSheet(null)}
+          items={exercises.filter((e) => !d.items.some((i) => i.exerciseId === e.id))} onPick={pick} initialMuscle={sheet === "replace" ? item.muscle : undefined} />
       )}
+      {sheet === "note" && <NoteSheet name={item.name} initial={item.note ?? ""} onClose={() => setSheet(null)} onSave={(note) => { patchItem({ note }); setSheet(null); }} />}
       {sheet === "finish" && (
         <Sheet title="Завершить раньше?" onClose={() => setSheet(null)}>
           <p className="mb-5 text-muted">Сохраним {count(doneSets, "подход", "подхода", "подходов")} из {allSets}. Остальное не засчитается.</p>

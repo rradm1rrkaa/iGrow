@@ -6,6 +6,7 @@ import { db } from "@/db";
 import { foodLogs, foods } from "@/db/schema";
 import { isDate } from "@/lib/dates";
 import { parseNum } from "@/lib/format";
+import { LIMITS } from "@/lib/limits";
 import { MEALS, type Meal } from "@/lib/nutrition";
 import { requireProfile, requireUser } from "@/lib/session";
 
@@ -33,7 +34,7 @@ export async function removeFoodLog(id: string) {
 export async function createFood(v: { name: string; kcal: string; protein: string; fat: string; carbs: string }): Promise<{ error?: string; id?: number }> {
   const u = await requireUser();
   const name = String(v.name ?? "").trim();
-  if (!name || name.length > 80) return { error: "Название: от 1 до 80 символов" };
+  if (!name || name.length > LIMITS.name) return { error: `Название: от 1 до ${LIMITS.name} символов` };
   const [kcal, protein, fat, carbs] = [v.kcal, v.protein, v.fat, v.carbs].map(parseNum);
   if (kcal === null || protein === null || fat === null || carbs === null) return { error: "Заполните все четыре числа" };
   if (kcal > 900) return { error: "На 100 г не бывает больше 900 ккал" };

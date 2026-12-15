@@ -3,6 +3,8 @@ import {
 } from "drizzle-orm/pg-core";
 import { authUser } from "./auth-schema";
 
+export type WorkoutNote = { exerciseId: string; name: string; text: string };
+
 const owner = () => uuid("user_id").notNull().references(() => authUser.id, { onDelete: "cascade" });
 
 export const profiles = pgTable("profiles", {
@@ -73,6 +75,8 @@ export const workouts = pgTable("workouts", {
   date: date("date").notNull(),
   durationSec: integer("duration_sec"),
   mode: text("mode").$type<"normal" | "deload" | "rehab">().notNull().default("normal"),
+  // Комментарии к упражнениям, в том числе к пропущенным
+  notes: jsonb("notes").$type<WorkoutNote[]>().notNull().default([]),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [index("workouts_user_date_idx").on(t.userId, t.date)]);
 

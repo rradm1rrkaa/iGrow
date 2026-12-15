@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { BackLink } from "@/components/back-link";
 import { ProgramEditor } from "@/components/program-editor";
 import { listExercises } from "@/lib/exercises";
 import { getPrograms } from "@/lib/programs";
@@ -12,5 +13,5 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   const { id } = await params;
   const program = (await getPrograms(userId)).find((p) => p.id === id);
   if (!program) notFound();
-  return <ProgramEditor program={program} exercises={await listExercises()} />;
+  return <><BackLink href="/program">Программа</BackLink><ProgramEditor program={program} exercises={await listExercises()} /></>;
 }

@@ -42,7 +42,7 @@ function Num({ name, label, value }: { name: string; label: string; value?: stri
   return (
     <div>
       <label className="label" htmlFor={name}>{label}</label>
-      <input className="input num !text-2xl" id={name} name={name} inputMode="decimal" required autoComplete="off" defaultValue={value} />
+      <input className="input num !text-2xl" id={name} name={name} inputMode="decimal" maxLength={5} required autoComplete="off" defaultValue={value} />
     </div>
   );
 }

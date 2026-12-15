@@ -4,7 +4,7 @@ import type { LastTime } from "@/lib/workouts";
 import type { Phase, PlanItem } from "@/lib/plan";
 
 export type SetRow = { weight: number | null; reps: number; rir: string | null };
-export type DraftItem = PlanItem & { key: string; skipped: boolean; done: SetRow[]; last: LastTime | null };
+export type DraftItem = PlanItem & { key: string; skipped: boolean; done: SetRow[]; last: LastTime | null; note?: string };
 /** endsAt: метка времени окончания. Пауза: endsAt = null, остаток в left. */
 export type Timer = { total: number; endsAt: number | null; left: number };
 export type Draft = { id: string; date: string; name: string; phase: Phase; startedAt: number; current: number; items: DraftItem[]; timer: Timer | null };

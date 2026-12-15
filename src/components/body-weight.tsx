@@ -22,7 +22,7 @@ export function BodyWeight({ rows, today, current }: { rows: { id: string; date:
       <div className="card">
         {rows.length > 1 && <TrendChart points={rows.map((r) => ({ date: r.date, value: r.kg }))} unit="кг" label="Вес тела" byTime />}
         <form className="mt-3 space-y-3" onSubmit={(e) => { e.preventDefault(); save(); }}>
-          <Stepper label="Вес, кг" value={kg} onChange={setKg} step={0.1} min={30} max={300} />
+          <Stepper label="Вес, кг" value={kg} onChange={setKg} step={0.1} min={30} max={300} decimal what="Впишите допустимый вес" unit=" кг" />
           <div className="grid grid-cols-2 gap-2">
             <input type="date" className="input" aria-label="Дата взвешивания" value={date} max={today} onChange={(e) => setDate(e.target.value)} />
             <button className="btn btn-main" disabled={busy}>{busy ? "Сохраняем" : "Записать"}</button>

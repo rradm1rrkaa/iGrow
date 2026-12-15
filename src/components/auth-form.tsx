@@ -15,13 +15,13 @@ export function AuthForm({ action, submit, pendingText, email, password, token, 
       {email && (
         <div>
           <label className="label" htmlFor="email">Email</label>
-          <input className="input" id="email" name="email" type="email" autoComplete="email" required defaultValue={state.email} key={state.email} />
+          <input className="input" id="email" name="email" type="email" maxLength={254} autoComplete="email" required defaultValue={state.email} key={state.email} />
         </div>
       )}
       {password && (
         <div>
           <label className="label" htmlFor="password">{password === "new-password" ? "Пароль, от 8 символов" : "Пароль"}</label>
-          <input className="input" id="password" name="password" type="password" autoComplete={password} required minLength={password === "new-password" ? 8 : undefined} />
+          <input className="input" id="password" name="password" type="password" maxLength={128} autoComplete={password} required minLength={password === "new-password" ? 8 : undefined} />
         </div>
       )}
       {token && <input type="hidden" name="token" value={token} />}

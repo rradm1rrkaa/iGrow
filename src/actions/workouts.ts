@@ -5,11 +5,12 @@ import { z } from "zod";
 import { db } from "@/db";
 import { exercises, profiles, programDays, programExercises, programs, sets, workouts } from "@/db/schema";
 import { isDate } from "@/lib/dates";
+import { LIMITS } from "@/lib/limits";
 import { requireProfile, requireUser } from "@/lib/session";
 import { getWorkouts } from "@/lib/workouts";
 
 const Input = z.object({
-  id: z.uuid(), name: z.string().trim().min(1, "Назовите тренировку").max(60),
+  id: z.uuid(), name: z.string().trim().min(1, "Назовите тренировку").max(LIMITS.name, `Название: до ${LIMITS.name} символов`),
   date: z.string().refine(isDate, "Проверьте дату"),
   durationSec: z.number().int().min(0).max(43200).nullable(),
   mode: z.enum(["normal", "deload", "rehab"]),
@@ -17,11 +18,12 @@ const Input = z.object({
   items: z.array(z.object({
     exerciseId: z.string().max(60),
     sets: z.array(z.object({
-      weight: z.number().min(0, "Вес не может быть отрицательным").max(600, "Вес: не больше 600 кг").nullable(),
-      reps: z.number().int("Повторы: целое число").min(1, "Повторы: от 1").max(3600, "Слишком много повторов"),
+      weight: z.number().min(0, "Вес не может быть отрицательным").max(LIMITS.weight, `Впишите допустимый вес: до ${LIMITS.weight} кг`).nullable(),
+      reps: z.number().int("Повторы: целое число").min(1, "Повторы: от 1").max(LIMITS.seconds, "Слишком много повторов"),
       rir: z.string().trim().max(8, "RIR: не длиннее 8 символов").nullable(),
     })).min(1).max(30),
   })).min(1, "Запишите хотя бы один подход").max(40),
+  notes: z.array(z.object({ exerciseId: z.string().max(60), text: z.string().trim().max(LIMITS.note, `Комментарий: до ${LIMITS.note} символов`) })).max(60).default([]),
 });
 export type WorkoutInput = z.input<typeof Input>;
 export type Summary = { volume: number; setCount: number; prev: { date: string; volume: number; setCount: number } | null };
@@ -37,16 +39,18 @@ export async function saveWorkout(input: WorkoutInput): Promise<{ error?: string
   const w = parsed.data;
   if (w.date > profile.today) return { error: "Дата не может быть в будущем" };
 
-  const ids = [...new Set(w.items.map((i) => i.exerciseId))];
-  const known = await db.select({ id: exercises.id, kind: exercises.kind }).from(exercises).where(inArray(exercises.id, ids));
+  const written = w.notes.filter((n) => n.text);
+  const ids = [...new Set([...w.items, ...written].map((i) => i.exerciseId))];
+  const known = await db.select({ id: exercises.id, name: exercises.name, kind: exercises.kind }).from(exercises).where(inArray(exercises.id, ids));
   if (known.length !== ids.length) return { error: "Одного из упражнений нет в базе" };
   const kind = new Map(known.map((k) => [k.id, k.kind]));
-  if (w.items.some((i) => kind.get(i.exerciseId) !== "time" && i.sets.some((s) => s.reps > 200))) return { error: "Повторы: не больше 200 за подход" };
+  if (w.items.some((i) => kind.get(i.exerciseId) !== "time" && i.sets.some((s) => s.reps > LIMITS.reps))) return { error: `Повторы: не больше ${LIMITS.reps} за подход` };
 
   const [existing] = await db.select({ userId: workouts.userId }).from(workouts).where(eq(workouts.id, w.id));
   if (existing && existing.userId !== userId) return { error: "Тренировка не найдена" };
 
-  const row = { name: w.name, date: w.date, durationSec: w.durationSec, mode: w.mode };
+  const row = { name: w.name, date: w.date, durationSec: w.durationSec, mode: w.mode,
+    notes: written.map((n) => ({ exerciseId: n.exerciseId, name: known.find((k) => k.id === n.exerciseId)!.name, text: n.text })) };
   await db.batch([
     db.insert(workouts).values({ id: w.id, userId, ...row }).onConflictDoUpdate({ target: workouts.id, set: row, setWhere: eq(workouts.userId, userId) }),
     db.delete(sets).where(eq(sets.workoutId, w.id)),

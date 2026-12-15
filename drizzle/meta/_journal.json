@@ -8,6 +8,13 @@
       "when": 1797311310677,
       "tag": "0000_init",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797315073140,
+      "tag": "0001_workout_notes",
+      "breakpoints": true
     }
   ]
 }

@@ -3,17 +3,15 @@ import { X } from "lucide-react";
 import { useEffect, useRef } from "react";
 
 /** Нижняя шторка на нативном dialog: фокус, Esc и затемнение работают сами. Монтируется только открытой. */
-export function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
+export function Sheet({ title, onClose, children, tall }: { title: string; onClose: () => void; children: React.ReactNode; tall?: boolean }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const d = ref.current;
     if (d && !d.open) d.showModal();
-    document.body.style.overflow = "hidden";
-    return () => { document.body.style.overflow = ""; };
   }, []);
   return (
-    <dialog ref={ref} className="sheet" aria-label={title} onCancel={(e) => { e.preventDefault(); onClose(); }} onClick={(e) => { if (e.target === ref.current) onClose(); }}>
-      <div className="mb-4 flex items-start justify-between gap-3">
+    <dialog ref={ref} className={tall ? "sheet sheet-tall" : "sheet"} aria-label={title} onCancel={(e) => { e.preventDefault(); onClose(); }} onClick={(e) => { if (e.target === ref.current) onClose(); }}>
+      <div className="mb-4 flex flex-none items-start justify-between gap-3">
         <h2 className="h2 pt-2">{title}</h2>
         <button type="button" className="icon-btn" onClick={onClose} aria-label="Закрыть"><X size={24} aria-hidden /></button>
       </div>

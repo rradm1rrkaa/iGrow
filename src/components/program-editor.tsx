@@ -9,9 +9,11 @@ import { deleteProgram, saveProgram } from "@/actions/programs";
 import { WEEKDAYS, WEEKDAYS_SHORT } from "@/lib/dates";
 import type { ExerciseLite } from "@/lib/exercises";
 import { fmt, parseNum } from "@/lib/format";
+import { cleanRir, LIMITS } from "@/lib/limits";
 import type { Program } from "@/lib/plan";
 import { ActionButton } from "./action-button";
-import { ExerciseBrowser } from "./exercise-browser";
+import { Collapse } from "./collapse";
+import { ExercisePicker } from "./exercise-picker";
 import { Sheet } from "./sheet";
 import { Stepper, toText } from "./stepper";
 
@@ -22,14 +24,15 @@ const key = () => `n${++seq}`;
 
 export function ProgramEditor({ program, exercises }: { program: Program; exercises: ExerciseLite[] }) {
   const byId = new Map(exercises.map((e) => [e.id, e]));
-  const [name, setName] = useState(program.name);
+  const [name, setName] = useState(program.name.slice(0, LIMITS.name));
   const [days, setDays] = useState<Day[]>(() => program.days.map((d, di) => ({
-    weekday: d.weekday, name: d.name,
+    weekday: d.weekday, name: d.name.slice(0, LIMITS.name),
     items: d.items.map((i, ii) => ({ key: `${di}-${ii}`, exerciseId: i.exerciseId, sets: toText(i.sets), repsMin: toText(i.repsMin), repsMax: toText(i.repsMax), weight: toText(i.weight), rir: i.rir, rest: toText(i.restSec) })),
   })));
   const [current, setCurrent] = useState(program.days[0]?.weekday ?? 1);
   const [open, setOpen] = useState<string | null>(null);
   const [picker, setPicker] = useState<{ replace?: string; muscle?: string } | null>(null);
+  const [moving, setMoving] = useState(false);
   const [dirty, setDirty] = useState(false);
   const [message, setMessage] = useState<{ error?: string; ok?: string }>({});
   const [busy, start] = useTransition();
@@ -50,7 +53,12 @@ export function ProgramEditor({ program, exercises }: { program: Program; exerci
   const editItem = (k: string, patch: Partial<Item>) => editDay((d) => ({ ...d, items: d.items.map((i) => (i.key === k ? { ...i, ...patch } : i)) }));
 
   function pick(e: ExerciseLite) {
-    if (picker?.replace) editItem(picker.replace, { exerciseId: e.id, weight: "" });
+    if (picker?.replace) {
+      const old = byId.get(day?.items.find((i) => i.key === picker.replace)?.exerciseId ?? "");
+      // Секунды виса не должны стать повторами, и наоборот
+      const reset = (old?.kind === "time") === (e.kind === "time") ? {} : e.kind === "time" ? { repsMin: "30", repsMax: "60" } : { repsMin: "8", repsMax: "12" };
+      editItem(picker.replace, { exerciseId: e.id, weight: "", ...reset });
+    }
     else {
       const timed = e.kind === "time";
       const item: Item = { key: key(), exerciseId: e.id, sets: "3", repsMin: timed ? "30" : "8", repsMax: timed ? "60" : "12", weight: "", rir: "2", rest: "120" };
@@ -69,6 +77,16 @@ export function ProgramEditor({ program, exercises }: { program: Program; exerci
   }
   const save = () => start(async () => {
     const num = (s: string) => parseNum(s) ?? -1;
+    for (const d of days) for (const i of d.items) {
+      const ex = byId.get(i.exerciseId)!, max = ex.kind === "time" ? LIMITS.seconds : LIMITS.planReps;
+      const out = (s: string, min: number, top: number) => num(s) < min || num(s) > top;
+      const wrong = out(i.sets, 1, LIMITS.sets) ? `подходы от 1 до ${LIMITS.sets}`
+        : out(i.repsMin, 1, max) || out(i.repsMax, 1, max) ? `${ex.kind === "time" ? "секунды" : "повторы"} от 1 до ${max}`
+        : num(i.repsMin) > num(i.repsMax) ? "«от» не больше, чем «до»"
+        : i.weight.trim() && out(i.weight, 0, LIMITS.weight) ? `допустимый вес до ${LIMITS.weight} кг`
+        : out(i.rest, 15, LIMITS.rest) ? `отдых от 15 до ${LIMITS.rest} секунд` : "";
+      if (wrong) { setCurrent(d.weekday); setOpen(i.key); return setMessage({ error: `${ex.name}: ${wrong}` }); }
+    }
     try {
       const res = await saveProgram(program.id, {
         name, days: days.map((d) => ({
@@ -86,7 +104,7 @@ export function ProgramEditor({ program, exercises }: { program: Program; exerci
   return (
     <div className="pb-24">
       <label className="label" htmlFor="pname">Название программы</label>
-      <input id="pname" className="input mb-5 !text-lg font-bold" value={name} maxLength={60} onChange={(e) => { setName(e.target.value); setDirty(true); }} />
+      <input id="pname" className="input mb-5 !text-lg font-bold" value={name} maxLength={LIMITS.name} onChange={(e) => { setName(e.target.value); setDirty(true); }} />
 
       <div className="grid grid-cols-7 gap-1.5" role="group" aria-label="День недели">
         {WEEKDAYS_SHORT.map((w, i) => {
@@ -99,19 +117,15 @@ export function ProgramEditor({ program, exercises }: { program: Program; exerci
       </div>
 
       {!day ? (
-        <div className="card mt-5">
+        <div key={current} className="card appear mt-5">
           <h2 className="h2">{WEEKDAYS[current - 1]}: отдых</h2>
           <p className="my-3 text-muted">Добавьте тренировку, если хотите заниматься в этот день.</p>
           <button type="button" className="btn btn-main w-full" onClick={() => change((all) => [...all, { weekday: current, name: "Тренировка", items: [] }].sort((a, b) => a.weekday - b.weekday))}>Добавить тренировку</button>
         </div>
       ) : (
-        <section className="mt-5">
-          <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
-            <input className="input font-bold" aria-label="Название дня" value={day.name} maxLength={60} onChange={(e) => editDay((d) => ({ ...d, name: e.target.value }))} />
-            <select className="input !w-auto" aria-label="Перенести на день недели" value={current} onChange={(e) => moveDay(Number(e.target.value))}>
-              {WEEKDAYS.map((w, i) => <option key={w} value={i + 1}>{w}</option>)}
-            </select>
-          </div>
+        <section key={current} className="appear mt-5">
+          <label className="label" htmlFor="dname">Название тренировки</label>
+          <input id="dname" className="input font-bold" value={day.name} maxLength={LIMITS.name} onChange={(e) => editDay((d) => ({ ...d, name: e.target.value }))} />
           <DndContext id={dndId} sensors={sensors} collisionDetection={closestCenter} onDragEnd={drop}>
             <SortableContext items={day.items.map((i) => i.key)} strategy={verticalListSortingStrategy}>
               <ul className="mt-4 space-y-2">
@@ -127,6 +141,7 @@ export function ProgramEditor({ program, exercises }: { program: Program; exerci
           </DndContext>
           {day.items.length === 0 && <p className="card mt-4 text-muted">В этом дне пока нет упражнений.</p>}
           <button type="button" className="btn mt-3 w-full" onClick={() => setPicker({})}><Plus size={20} aria-hidden />Добавить упражнение</button>
+          <button type="button" className="btn mt-2 w-full" onClick={() => setMoving(true)}>Перенести на другой день</button>
           <button type="button" className="btn btn-danger mt-2 w-full !bg-transparent" onClick={() => change((all) => all.filter((d) => d.weekday !== current))}>Сделать днём отдыха</button>
         </section>
       )}
@@ -143,10 +158,19 @@ export function ProgramEditor({ program, exercises }: { program: Program; exerci
       </div>
 
       {picker && (
-        <Sheet title={picker.replace ? "Чем заменить" : "Выберите упражнение"} onClose={() => setPicker(null)}>
-          <div className="[&_.chip[aria-pressed=false]]:bg-raised [&_li>button]:bg-raised">
-            <ExerciseBrowser items={exercises.filter((e) => !day?.items.some((i) => i.exerciseId === e.id))} onPick={pick} initialMuscle={picker.muscle} />
-          </div>
+        <ExercisePicker title={picker.replace ? "Чем заменить" : "Выберите упражнение"} onClose={() => setPicker(null)}
+          items={exercises.filter((e) => !day?.items.some((i) => i.exerciseId === e.id))} onPick={pick} initialMuscle={picker.muscle} />
+      )}
+      {moving && day && (
+        <Sheet title="Перенести на другой день" onClose={() => setMoving(false)}>
+          <p className="mb-4 text-muted">Если день занят, тренировки поменяются местами.</p>
+          <ul className="space-y-2">
+            {WEEKDAYS.map((w, i) => i + 1 !== current && (
+              <li key={w}><button type="button" className="btn w-full !justify-between" onClick={() => { moveDay(i + 1); setMoving(false); }}>
+                <span>{w}</span><span className="min-w-0 truncate font-normal text-muted">{days.find((d) => d.weekday === i + 1)?.name ?? "отдых"}</span>
+              </button></li>
+            ))}
+          </ul>
         </Sheet>
       )}
     </div>
@@ -171,25 +195,25 @@ function Row({ item, ex, open, onToggle, onEdit, onReplace, onRemove }: {
           <ChevronDown size={20} aria-hidden className={`flex-none text-muted transition-transform ${open ? "rotate-180" : ""}`} />
         </button>
       </div>
-      {open && (
+      <Collapse open={open}>
         <div className="space-y-4 p-3">
-          <Stepper label="Подходы" value={item.sets} onChange={(v) => onEdit({ sets: v })} min={1} max={12} />
+          <Stepper label="Подходы" value={item.sets} onChange={(v) => onEdit({ sets: v })} min={1} max={LIMITS.sets} what="Впишите допустимое число подходов" />
           <div className="grid gap-4 min-[420px]:grid-cols-2">
-            <Stepper label={timed ? "Секунды, от" : "Повторы, от"} value={item.repsMin} onChange={(v) => onEdit({ repsMin: v })} min={1} max={600} step={timed ? 5 : 1} />
-            <Stepper label={timed ? "Секунды, до" : "Повторы, до"} value={item.repsMax} onChange={(v) => onEdit({ repsMax: v })} min={1} max={600} step={timed ? 5 : 1} />
+            <Stepper label={timed ? "Секунды, от" : "Повторы, от"} value={item.repsMin} onChange={(v) => onEdit({ repsMin: v })} min={1} max={timed ? LIMITS.seconds : LIMITS.planReps} what="Допустимо" step={timed ? 5 : 1} />
+            <Stepper label={timed ? "Секунды, до" : "Повторы, до"} value={item.repsMax} onChange={(v) => onEdit({ repsMax: v })} min={1} max={timed ? LIMITS.seconds : LIMITS.planReps} what="Допустимо" step={timed ? 5 : 1} />
           </div>
-          {!timed && <Stepper label={ex.equipment === "Гантели" ? "Вес одной гантели, кг" : ex.kind === "bodyweight" ? "Дополнительный вес, кг" : "Рабочий вес, кг"} value={item.weight} placeholder="–" onChange={(v) => onEdit({ weight: v })} step={ex.step} max={600} />}
-          <Stepper label="Отдых, секунды" value={item.rest} onChange={(v) => onEdit({ rest: v })} step={15} min={15} max={900} />
+          {!timed && <Stepper label={ex.equipment === "Гантели" ? "Вес одной гантели, кг" : ex.kind === "bodyweight" ? "Дополнительный вес, кг" : "Рабочий вес, кг"} value={item.weight} placeholder="–" onChange={(v) => onEdit({ weight: v })} step={ex.step} max={LIMITS.weight} decimal what="Впишите допустимый вес" unit=" кг" />}
+          <Stepper label="Отдых, секунды" value={item.rest} onChange={(v) => onEdit({ rest: v })} step={15} min={15} max={LIMITS.rest} what="Впишите допустимый отдых" unit=" с" />
           <div>
             <label className="label" htmlFor={`rir-${item.key}`}>Целевой RIR: сколько повторов оставить в запасе</label>
-            <input id={`rir-${item.key}`} className="input" value={item.rir} maxLength={8} placeholder="2 или 1–2" onChange={(e) => onEdit({ rir: e.target.value })} />
+            <input id={`rir-${item.key}`} className="input" value={item.rir} maxLength={8} placeholder="2 или 1–2" onChange={(e) => onEdit({ rir: cleanRir(e.target.value) })} />
           </div>
           <div className="grid grid-cols-2 gap-2">
             <button type="button" className="btn" onClick={onReplace}>Заменить</button>
             <button type="button" className="btn btn-danger" onClick={onRemove}>Убрать</button>
           </div>
         </div>
-      )}
+      </Collapse>
     </li>
   );
 }

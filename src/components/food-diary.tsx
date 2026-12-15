@@ -4,8 +4,10 @@ import { useState, useTransition } from "react";
 import { addFood, createFood, deleteFood, removeFoodLog } from "@/actions/food";
 import type { foodLogs, foods } from "@/db/schema";
 import { fmt, parseNum } from "@/lib/format";
+import { cleanNum, LIMITS } from "@/lib/limits";
 import { MEALS, type Meal } from "@/lib/nutrition";
 import { ActionButton } from "./action-button";
+import { ChipRow } from "./chip-row";
 import { Sheet } from "./sheet";
 import { Stepper, toText } from "./stepper";
 
@@ -72,7 +74,7 @@ function AddFood({ date, meal, list, onClose }: { date: string; meal: Meal; list
   if (food) return (
     <Sheet key="grams" title={food.name} onClose={() => setPickId(null)}>
       <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); save(); }}>
-        <Stepper big label="Граммы" value={grams} onChange={setGrams} step={10} min={1} max={5000} />
+        <Stepper big label="Граммы" value={grams} onChange={setGrams} step={10} min={1} max={5000} decimal what="Впишите допустимый вес порции" unit=" г" />
         {food.measures.length > 0 && (
           <div>
             <span className="label">Порция в удобных мерах</span>
@@ -90,16 +92,14 @@ function AddFood({ date, meal, list, onClose }: { date: string; meal: Meal; list
     </Sheet>
   );
   return (
-    <Sheet key="list" title={MEALS[meal]} onClose={onClose}>
-      <div className="relative">
+    <Sheet key="list" title={MEALS[meal]} onClose={onClose} tall>
+      <div className="relative flex-none">
         <Search size={20} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted" aria-hidden />
-        <input className="input !pl-12" type="search" placeholder="Например, гречка варёная" aria-label="Поиск продукта" value={q} onChange={(e) => setQ(e.target.value)} />
+        <input className="input !pl-12" type="search" placeholder="Например, гречка варёная" aria-label="Поиск продукта" value={q} maxLength={60} onChange={(e) => setQ(e.target.value)} />
       </div>
-      <div className="no-bar -mx-5 mt-3 flex gap-2 overflow-x-auto px-5 py-1 [&>[aria-pressed=false]]:bg-raised" role="group" aria-label="Категория">
-        <button type="button" className="chip" aria-pressed={!cat} onClick={() => setCat("")}>Все</button>
-        {cats.map((c) => <button key={c} type="button" className="chip" aria-pressed={cat === c} onClick={() => setCat(c)}>{c}</button>)}
-      </div>
-      <ul className="mt-2 divide-y divide-line">
+      <div className="mt-3 flex-none"><ChipRow label="Категория" value={cat} onChange={setCat} options={[["", "Все"], ...cats.map((c) => [c, c] as const)]} /></div>
+      <div key={cat} className="sheet-list mt-2">
+      <ul className=" divide-y divide-line">
         {found.map((f) => (
           <li key={f.id}>
             <button type="button" className="flex min-h-14 w-full items-center justify-between gap-3 py-2 text-left" onClick={() => { setPickId(f.id); setError(""); setGrams(toText(f.measures[0]?.grams ?? 100)); }}>
@@ -110,12 +110,13 @@ function AddFood({ date, meal, list, onClose }: { date: string; meal: Meal; list
       </ul>
       {!found.length && <p className="py-4 text-muted">Такого продукта нет. Добавьте свой: данные есть на упаковке.</p>}
       <button type="button" className="btn mt-3 w-full" onClick={() => setOwn(true)}>Добавить свой продукт</button>
+      </div>
     </Sheet>
   );
 }
 
 function OwnFood({ onClose, onDone, initialName }: { onClose: () => void; onDone: (id: number) => void; initialName: string }) {
-  const [v, setV] = useState({ name: initialName, kcal: "", protein: "", fat: "", carbs: "" });
+  const [v, setV] = useState({ name: initialName.slice(0, LIMITS.name), kcal: "", protein: "", fat: "", carbs: "" });
   const [error, setError] = useState("");
   const [busy, start] = useTransition();
   const save = () => start(async () => {
@@ -124,11 +125,11 @@ function OwnFood({ onClose, onDone, initialName }: { onClose: () => void; onDone
   return (
     <Sheet key="own" title="Свой продукт" onClose={onClose}>
       <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); save(); }}>
-        <div><label className="label" htmlFor="fname">Название</label><input id="fname" className="input" maxLength={80} value={v.name} onChange={(e) => setV({ ...v, name: e.target.value })} /></div>
+        <div><label className="label" htmlFor="fname">Название</label><input id="fname" className="input" maxLength={LIMITS.name} value={v.name} onChange={(e) => setV({ ...v, name: e.target.value })} /></div>
         <p className="text-sm text-muted">На 100 граммов</p>
         <div className="grid grid-cols-2 gap-3">
           {([["kcal", "Калории, ккал"], ["protein", "Белки, г"], ["fat", "Жиры, г"], ["carbs", "Углеводы, г"]] as const).map(([key, label]) => (
-            <div key={key}><label className="label" htmlFor={`f-${key}`}>{label}</label><input id={`f-${key}`} className="input num !text-2xl" inputMode="decimal" value={v[key]} onChange={(e) => setV({ ...v, [key]: e.target.value })} /></div>
+            <div key={key}><label className="label" htmlFor={`f-${key}`}>{label}</label><input id={`f-${key}`} className="input num !text-2xl" inputMode="decimal" value={v[key]} onChange={(e) => setV({ ...v, [key]: cleanNum(e.target.value, 900, true) })} /></div>
           ))}
         </div>
         {error && <p role="alert" className="text-danger">{error}</p>}

@@ -40,8 +40,11 @@
 }
 
 html, body { overflow-x: clip; }
+/* Пока открыто окно, страница под ним стоит на месте. Блокируем html: прокручивается именно он. */
+html { scrollbar-gutter: stable; }
+html:has(dialog[open]) { overflow: hidden; }
 body { background: var(--bg); color: var(--text); font-family: var(--font-body), sans-serif; -webkit-tap-highlight-color: transparent; }
-h1, h2, h3 { overflow-wrap: break-word; min-width: 0; text-wrap: balance; }
+h1, h2, h3 { overflow-wrap: anywhere; min-width: 0; text-wrap: balance; }
 :focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 2px; }
 button, [role="button"], summary, select { cursor: pointer; }
 button, a { touch-action: manipulation; }
@@ -81,9 +84,20 @@ button, a { touch-action: manipulation; }
 dialog { color: var(--text); }
 dialog::backdrop { background: rgb(0 0 0 / .6); }
 dialog.sheet {
-  margin: auto auto 0; width: 100%; max-width: 560px; max-height: 92dvh; overflow-y: auto;
+  margin: auto auto 0; width: 100%; max-width: 560px; max-height: 92dvh; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--line) transparent;
   background: var(--surface); border-radius: 1.75rem 1.75rem 0 0; padding: 1.25rem 1.25rem calc(1.25rem + env(safe-area-inset-bottom));
 }
+/* Окно выбора: постоянная высота, листается только список внутри */
+dialog.sheet-tall[open] { display: flex; flex-direction: column; height: 88dvh; overflow: hidden; padding-bottom: 0; }
+.sheet .chip[aria-pressed="false"] { background: var(--raised); }
+.sheet-list { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--line) transparent; margin-inline: -1.25rem; padding: 0 1.25rem calc(1.25rem + env(safe-area-inset-bottom)); }
+.collapse-grid { display: grid; grid-template-rows: 0fr; visibility: hidden; opacity: 0; transition: grid-template-rows .32s cubic-bezier(.2, .7, .2, 1), opacity .25s ease, visibility .32s; }
+.collapse-grid.is-open { grid-template-rows: 1fr; visibility: visible; opacity: 1; }
+/* Рамка без движения, поэтому остаётся и при отключённых анимациях */
+.spotlight { border-radius: 1rem; outline: 3px solid var(--accent); outline-offset: 10px; animation: spotlight 3s ease-in-out both !important; }
+@keyframes spotlight { 0%, 100% { outline-color: transparent; } 20%, 65% { outline-color: var(--accent); } }
+.appear { animation: appear .32s cubic-bezier(.2, .7, .2, 1); }
+@keyframes appear { from { transform: translateY(12px); opacity: 0; } }
 dialog.sheet[open] { animation: rise .2s ease-out; }
 @keyframes rise { from { transform: translateY(24px); opacity: .4; } }
 @media (prefers-reduced-motion: reduce) {
