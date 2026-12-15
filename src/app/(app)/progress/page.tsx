@@ -16,7 +16,7 @@ export default async function Page() {
         <h1 className="h1 mb-4">Прогресс</h1>
         <div className="grid grid-cols-2 gap-2">
           <Link href="/history" className="btn">История</Link>
-          <Link href="/history/new" className="btn">Внести прошлую</Link>
+          <Link href="/history/new" className="btn !px-2">Внести прошлую</Link>
         </div>
       </div>
       {items.length ? <ProgressView items={items} /> : (

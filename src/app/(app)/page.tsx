@@ -59,7 +59,7 @@ export default async function Page() {
             {plan.items.slice(0, 4).map((i) => <li key={i.exerciseId} className="flex items-baseline justify-between gap-3 py-2.5"><span>{i.name}</span><span className="num flex-none text-2xl">{i.sets}×{repsLabel(i)}</span></li>)}
             {plan.items.length > 4 && <li className="py-2.5 text-muted">и ещё {count(plan.items.length - 4, "упражнение", "упражнения", "упражнений")}</li>}
           </ul>
-          <StartButton userId={p.userId} />
+          <StartButton userId={p.userId} again={doneToday} />
           <Link href="/program" className="btn mt-2 w-full">Посмотреть</Link>
         </section>
       ) : (
