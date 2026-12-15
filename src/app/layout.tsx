@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   title: { default: "iGrow", template: "%s | iGrow" },
   description: "Фитнес-портал и дневник тренировок. No pain — no gain.",
   applicationName: "iGrow",
-  appleWebApp: { capable: true, title: "iGrow", statusBarStyle: "black-translucent" },
+  appleWebApp: { capable: true, title: "iGrow", statusBarStyle: "default" },
 };
 
 const currentTheme = async () => getTheme((await cookies()).get("theme")?.value);

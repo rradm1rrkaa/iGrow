@@ -1,19 +1,19 @@
 @import "tailwindcss";
 
 /* iGrow: токены темы. Компоненты берут цвета и шрифты только отсюда. */
-:root, [data-theme="black"] {
-  color-scheme: dark;
-  --bg: #0e0e0b; --surface: #191915; --raised: #26261f; --line: #35352b;
-  --text: #f7f5ea; --muted: #a9a695;
-  --accent: #ffd60a; --on-accent: #15140a; --accent-ink: #ffd60a;
-  --up: #5fd38a; --down: #ff7d6b; --danger: #ff7d6b;
-}
-[data-theme="white"] {
+:root, [data-theme="white"] {
   color-scheme: light;
   --bg: #f5f4ee; --surface: #ffffff; --raised: #ebe9df; --line: #d9d6c8;
   --text: #16150f; --muted: #636052;
   --accent: #ffd60a; --on-accent: #16150f; --accent-ink: #7a5c00;
   --up: #1b7a43; --down: #bb3524; --danger: #bb3524;
+}
+[data-theme="black"] {
+  color-scheme: dark;
+  --bg: #0e0e0b; --surface: #191915; --raised: #26261f; --line: #35352b;
+  --text: #f7f5ea; --muted: #a9a695;
+  --accent: #ffd60a; --on-accent: #15140a; --accent-ink: #ffd60a;
+  --up: #5fd38a; --down: #ff7d6b; --danger: #ff7d6b;
 }
 [data-theme="lime"] {
   color-scheme: dark;
@@ -28,6 +28,28 @@
   --text: #f2f4fb; --muted: #a2adcb;
   --accent: #ffb22e; --on-accent: #1a1204; --accent-ink: #ffb22e;
   --up: #62d59a; --down: #ff8a7d; --danger: #ff8a7d;
+}
+
+[data-theme="lime-light"] {
+  color-scheme: light;
+  --bg: #f2f5ee; --surface: #ffffff; --raised: #e4e9dc; --line: #d0d8c5;
+  --text: #12160d; --muted: #586050;
+  --accent: #a5e02a; --on-accent: #12160a; --accent-ink: #3d6408;
+  --up: #15724a; --down: #b93426; --danger: #b93426;
+}
+[data-theme="violet"] {
+  color-scheme: dark;
+  --bg: #120e1c; --surface: #1d172c; --raised: #2b2340; --line: #3e3458;
+  --text: #f5f2fb; --muted: #afa6c4;
+  --accent: #b794ff; --on-accent: #170c2c; --accent-ink: #c3a6ff;
+  --up: #62d59a; --down: #ff8a7d; --danger: #ff8a7d;
+}
+[data-theme="violet-light"] {
+  color-scheme: light;
+  --bg: #f5f3fa; --surface: #ffffff; --raised: #e9e4f4; --line: #d6cfe6;
+  --text: #17121f; --muted: #625a73;
+  --accent: #6d3be0; --on-accent: #ffffff; --accent-ink: #5a2bc4;
+  --up: #1b7a43; --down: #bb3524; --danger: #bb3524;
 }
 
 @theme inline {

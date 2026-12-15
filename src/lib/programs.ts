@@ -2,7 +2,7 @@ import "server-only";
 import { and, asc, desc, eq, gte, inArray } from "drizzle-orm";
 import { cache } from "react";
 import { db } from "@/db";
-import { exercises, programDays, programExercises, programs, wellbeingLogs } from "@/db/schema";
+import { exercises, programDays, programExercises, programs, wellbeingLogs, workouts } from "@/db/schema";
 import { addDays } from "./dates";
 import type { PlanItem, Program } from "./plan";
 import { requireProfile } from "./session";
@@ -29,6 +29,8 @@ export const getPrograms = cache(async (userId: string): Promise<Program[]> => {
     return { id: p.id, name: p.name, active: p.active, days: [...days.values()] };
   });
 });
+
+export const getWorkoutDates = (userId: string) => db.select({ name: workouts.name, date: workouts.date }).from(workouts).where(eq(workouts.userId, userId));
 
 /** Всё, что нужно для плана дня: профиль, активная программа и свежая крепатура. */
 export const getPlanContext = cache(async () => {

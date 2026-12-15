@@ -2,6 +2,7 @@
 import { ChartNoAxesColumnIncreasing, ClipboardList, Dumbbell, Flame, House, UserRound } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { ThemeToggle } from "./theme";
 
 const items = [
   { href: "/", label: "Главная", Icon: House },
@@ -11,7 +12,7 @@ const items = [
   { href: "/calories", label: "Калории", Icon: Flame },
 ];
 
-export function Shell({ children }: { children: React.ReactNode }) {
+export function Shell({ children, theme }: { children: React.ReactNode; theme: string }) {
   const path = usePathname();
   // В тренировке всё внимание подходу: ни шапки, ни вкладок
   if (path === "/workout") return <main className="mx-auto max-w-[560px] px-4 pb-8 pt-[calc(.75rem+env(safe-area-inset-top))]">{children}</main>;
@@ -19,7 +20,10 @@ export function Shell({ children }: { children: React.ReactNode }) {
     <>
       <header className="mx-auto flex max-w-[560px] items-center justify-between px-4 pt-[calc(.75rem+env(safe-area-inset-top))]">
         <Link href="/" className="num py-2 text-3xl text-accent-ink">iGrow</Link>
-        <Link href="/profile" className="icon-btn bg-surface" aria-label="Профиль"><UserRound size={22} aria-hidden /></Link>
+        <div className="flex gap-2">
+          <ThemeToggle current={theme} />
+          <Link href="/profile" className="icon-btn bg-surface" aria-label="Профиль"><UserRound size={22} aria-hidden /></Link>
+        </div>
       </header>
       <main className="mx-auto max-w-[560px] px-4 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-4">{children}</main>
       <nav aria-label="Основное меню" className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-bg pb-[env(safe-area-inset-bottom)]">

@@ -6,7 +6,7 @@ import { activateProgram } from "@/actions/programs";
 import { ActionButton } from "@/components/action-button";
 import { ProfileForm } from "@/components/profile-form";
 import { Spotlight } from "@/components/spotlight";
-import { ThemePicker } from "@/components/theme-picker";
+import { ThemePicker } from "@/components/theme";
 import { getPrograms } from "@/lib/programs";
 import { requireProfile, requireUser } from "@/lib/session";
 import { getTheme } from "@/lib/themes";

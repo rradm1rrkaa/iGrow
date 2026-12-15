@@ -40,7 +40,7 @@ export default async function Page({ params }: Props) {
       <section>
         <h2 className="h2 mb-4">Техника</h2>
         <ol className="space-y-4">
-          {e.steps.map((s, i) => <li key={s} className="grid grid-cols-[2.25rem_minmax(0,1fr)]"><span className="num text-3xl text-accent-ink">{i + 1}</span><span>{s}</span></li>)}
+          {e.steps.map((s, i) => <li key={s} className="grid grid-cols-[2rem_minmax(0,1fr)] items-baseline"><span className="num text-2xl text-accent-ink">{i + 1}</span><span>{s}</span></li>)}
         </ol>
       </section>
       <section className="card">
