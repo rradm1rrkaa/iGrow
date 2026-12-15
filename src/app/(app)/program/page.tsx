@@ -44,6 +44,7 @@ export default async function Page() {
                       </li>
                     ))}
                   </ul>
+                  {d.items.length > 0 && !profile.frozenSince && <Link href={`/workout?day=${d.weekday}`} className="btn mt-3 w-full">Начать эту тренировку</Link>}
                 </details>
               </li>
             ))}

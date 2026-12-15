@@ -18,10 +18,10 @@ export type DayPlan = {
 
 export const PHASES: Record<Phase, { label: string; about: string; weight: number; sets: number; rir?: string }> = {
   normal: { label: "Обычный план", about: "", weight: 1, sets: 1 },
-  deload: { label: "Разгрузка", about: "Веса около 80%, подходов меньше. Запас в 4–5 повторов.", weight: 0.8, sets: 0.67, rir: "4–5" },
+  deload: { label: "Разгрузка", about: "Веса около 80%, подходов меньше. Запас в 4–5 повторов.", weight: 0.8, sets: 0.6, rir: "4–5" },
   rehab1: { label: "Возвращение, неделя 1", about: "Веса 50–60% и половина подходов.", weight: 0.55, sets: 0.5, rir: "5+" },
   rehab2: { label: "Возвращение, неделя 2", about: "Веса 70–80%, подходы по плану.", weight: 0.75, sets: 1, rir: "3–4" },
-  light: { label: "Облегчённая тренировка", about: "Одна лёгкая тренировка после короткой паузы, дальше обычный план.", weight: 0.75, sets: 0.67, rir: "4" },
+  light: { label: "Облегчённая тренировка", about: "Одна лёгкая тренировка после короткой паузы, дальше обычный план.", weight: 0.75, sets: 0.6, rir: "4" },
 };
 /** Как тренировка помечается в статистике: облегчённые не считаются регрессом. */
 export const modeOf = (p: Phase) => (p === "normal" ? "normal" : p === "deload" ? "deload" : "rehab") as "normal" | "deload" | "rehab";
@@ -41,7 +41,7 @@ export function scaleItem(i: PlanItem, phase: Phase): PlanItem {
   const p = PHASES[phase];
   if (phase === "normal") return i;
   return {
-    ...i, sets: Math.max(1, Math.ceil(i.sets * p.sets - 0.01)), rir: p.rir ?? i.rir,
+    ...i, sets: Math.max(1, Math.ceil(i.sets * p.sets)), rir: p.rir ?? i.rir,
     weight: i.weight === null ? null : Math.max(i.step, Math.round((i.weight * p.weight) / i.step) * i.step),
   };
 }

@@ -25,7 +25,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
       <nav aria-label="Основное меню" className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-bg pb-[env(safe-area-inset-bottom)]">
         <ul className="mx-auto grid max-w-[560px] grid-cols-5">
           {items.map(({ href, label, Icon }) => {
-            const on = href === "/" ? path === "/" : path.startsWith(href);
+            const on = href === "/" ? path === "/" || path === "/wellbeing" : path.startsWith(href) || (href === "/progress" && path.startsWith("/history"));
             return (
               <li key={href}>
                 <Link href={href} aria-current={on ? "page" : undefined}
