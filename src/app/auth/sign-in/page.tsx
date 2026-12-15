@@ -1,0 +1,22 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { signIn } from "@/actions/auth";
+import { AuthForm } from "@/components/auth-form";
+
+export const metadata: Metadata = { title: "Вход" };
+
+export default async function Page({ searchParams }: { searchParams: Promise<{ reset?: string }> }) {
+  const { reset } = await searchParams;
+  return (
+    <>
+      <h1 className="h1 mb-6">Вход</h1>
+      {reset && <p role="status" className="mb-4">Пароль изменён. Войдите с новым.</p>}
+      <AuthForm action={signIn} submit="Войти" pendingText="Входим" email password="current-password">
+        <div className="flex flex-wrap justify-between gap-x-4 gap-y-3 pt-2">
+          <Link className="link py-2" href="/auth/sign-up">Создать аккаунт</Link>
+          <Link className="link py-2" href="/auth/forgot-password">Забыли пароль?</Link>
+        </div>
+      </AuthForm>
+    </>
+  );
+}

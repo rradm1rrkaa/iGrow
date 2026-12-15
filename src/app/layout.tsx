@@ -1,0 +1,30 @@
+import type { Metadata, Viewport } from "next";
+import { Golos_Text, Sofia_Sans_Extra_Condensed } from "next/font/google";
+import { cookies } from "next/headers";
+import { getTheme } from "@/lib/themes";
+import "./globals.css";
+
+const body = Golos_Text({ variable: "--font-body", subsets: ["latin", "cyrillic"] });
+const num = Sofia_Sans_Extra_Condensed({ variable: "--font-num", subsets: ["latin", "cyrillic"] });
+
+export const metadata: Metadata = {
+  title: { default: "iGrow", template: "%s | iGrow" },
+  description: "Фитнес-портал и дневник тренировок. No pain — no gain.",
+  applicationName: "iGrow",
+  appleWebApp: { capable: true, title: "iGrow", statusBarStyle: "black-translucent" },
+};
+
+const currentTheme = async () => getTheme((await cookies()).get("theme")?.value);
+
+export async function generateViewport(): Promise<Viewport> {
+  return { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: (await currentTheme()).bg };
+}
+
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const theme = await currentTheme();
+  return (
+    <html lang="ru" data-theme={theme.id} className={`${body.variable} ${num.variable} antialiased`}>
+      <body className="min-h-dvh">{children}</body>
+    </html>
+  );
+}
