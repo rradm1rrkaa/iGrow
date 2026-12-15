@@ -5,6 +5,7 @@ import { signOut } from "@/actions/auth";
 import { activateProgram } from "@/actions/programs";
 import { ActionButton } from "@/components/action-button";
 import { ProfileForm } from "@/components/profile-form";
+import { Spotlight } from "@/components/spotlight";
 import { ThemePicker } from "@/components/theme-picker";
 import { getPrograms } from "@/lib/programs";
 import { requireProfile, requireUser } from "@/lib/session";
@@ -42,10 +43,10 @@ export default async function Page() {
         )}
         <Link href="/program" className="btn w-full">{plans.length ? "Все программы и шаблоны" : "Выбрать программу"}</Link>
       </section>
-      <section>
+      <Spotlight id="data">
         <h2 className="h2 mb-3">Мои данные</h2>
         <ProfileForm submit="Сохранить" initial={{ name: p.name, sex: p.sex, age: str(p.age), height: str(p.heightCm), weight: str(p.weightKg), activity: p.activity, goal: p.goal }} />
-      </section>
+      </Spotlight>
       <form action={signOut}><button className="btn btn-danger w-full">Выйти из аккаунта</button></form>
     </div>
   );

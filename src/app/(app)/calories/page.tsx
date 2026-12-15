@@ -59,7 +59,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ d
           <p className="mt-4 text-sm text-muted">Фигура условная. ИМТ учитывает только рост и вес и не отличает мышцы от жира.</p>
         </div>
         <p className="mt-4 text-sm text-muted">Расчёт по формуле Миффлина — Сан Жеора: обмен в покое {fmt(norm.bmr, 0)} ккал, активность «{ACTIVITY[p.activity].label.toLowerCase()}», цель «{GOALS[p.goal].label.toLowerCase()}». Это ориентир, а не назначение врача.</p>
-        <Link href="/profile" className="btn mt-4 w-full">Изменить данные</Link>
+        <Link href="/profile#data" scroll={false} className="btn mt-4 w-full">Изменить данные</Link>
       </section>
     </div>
   );
