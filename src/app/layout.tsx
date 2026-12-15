@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Golos_Text, Sofia_Sans_Extra_Condensed } from "next/font/google";
 import { cookies } from "next/headers";
 import { getTheme } from "@/lib/themes";
+import { DesktopStage, stageScript } from "@/components/desktop-stage";
 import { Pwa } from "@/components/pwa";
 import "./globals.css";
 
@@ -24,8 +25,12 @@ export async function generateViewport(): Promise<Viewport> {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const theme = await currentTheme();
   return (
-    <html lang="ru" data-theme={theme.id} className={`${body.variable} ${num.variable} antialiased`}>
-      <body className="min-h-dvh">{children}<Pwa /></body>
+    <html lang="ru" data-theme={theme.id} suppressHydrationWarning className={`${body.variable} ${num.variable} antialiased`}>
+      <body className="min-h-dvh">
+        <script dangerouslySetInnerHTML={{ __html: stageScript }} />
+        <DesktopStage>{children}</DesktopStage>
+        <Pwa />
+      </body>
     </html>
   );
 }

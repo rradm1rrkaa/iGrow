@@ -15,18 +15,18 @@ const items = [
 export function Shell({ children, theme }: { children: React.ReactNode; theme: string }) {
   const path = usePathname();
   // В тренировке всё внимание подходу: ни шапки, ни вкладок
-  if (path === "/workout") return <main className="mx-auto max-w-[560px] px-4 pb-8 pt-[calc(.75rem+env(safe-area-inset-top))]">{children}</main>;
+  if (path === "/workout") return <main className="mx-auto max-w-[560px] px-4 pb-8 pt-[calc(.75rem+var(--sat))]">{children}</main>;
   return (
     <>
-      <header className="mx-auto flex max-w-[560px] items-center justify-between px-4 pt-[calc(.75rem+env(safe-area-inset-top))]">
+      <header className="mx-auto flex max-w-[560px] items-center justify-between px-4 pt-[calc(.75rem+var(--sat))]">
         <Link href="/" className="num py-2 text-3xl text-accent-ink">iGrow</Link>
         <div className="flex gap-2">
           <ThemeToggle current={theme} />
           <Link href="/profile" className="icon-btn bg-surface" aria-label="Профиль"><UserRound size={22} aria-hidden /></Link>
         </div>
       </header>
-      <main className="mx-auto max-w-[560px] px-4 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-4">{children}</main>
-      <nav aria-label="Основное меню" className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-bg pb-[env(safe-area-inset-bottom)]">
+      <main className="mx-auto max-w-[560px] px-4 pb-[calc(7rem+var(--sab))] pt-4">{children}</main>
+      <nav aria-label="Основное меню" className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-bg pb-[var(--sab)]">
         <ul className="mx-auto grid max-w-[560px] grid-cols-5">
           {items.map(({ href, label, Icon }) => {
             const on = href === "/" ? path === "/" || path === "/wellbeing" : path.startsWith(href) || (href === "/progress" && path.startsWith("/history"));

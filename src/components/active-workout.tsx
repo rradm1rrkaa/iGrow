@@ -124,7 +124,7 @@ export function ActiveWorkout({ userId, plan, exercises, last }: { userId: strin
 
   return (
     <div>
-      <header className="sticky top-0 z-10 -mx-4 bg-bg px-4 pb-3 pt-1">
+      <header className="sticky top-[var(--sat)] z-10 -mx-4 bg-bg px-4 pb-3 pt-1">
         <div className="flex items-center justify-between gap-2">
           <Link href="/" className="icon-btn" aria-label="На главную, тренировка сохранится"><ChevronLeft size={26} aria-hidden /></Link>
           <h1 className="min-w-0 truncate font-bold">{d.name}</h1>

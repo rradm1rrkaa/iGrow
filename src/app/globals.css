@@ -61,6 +61,7 @@
   --font-display: var(--font-num), var(--font-body), sans-serif;
 }
 
+:root { --sat: env(safe-area-inset-top, 0px); --sab: env(safe-area-inset-bottom, 0px); }
 html, body { overflow-x: clip; }
 /* Пока открыто окно, страница под ним стоит на месте. Блокируем html: прокручивается именно он. */
 html { scrollbar-gutter: stable; }
@@ -107,12 +108,12 @@ dialog { color: var(--text); }
 dialog::backdrop { background: rgb(0 0 0 / .6); }
 dialog.sheet {
   margin: auto auto 0; width: 100%; max-width: 560px; max-height: 92dvh; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--line) transparent;
-  background: var(--surface); border-radius: 1.75rem 1.75rem 0 0; padding: 1.25rem 1.25rem calc(1.25rem + env(safe-area-inset-bottom));
+  background: var(--surface); border-radius: 1.75rem 1.75rem 0 0; padding: 1.25rem 1.25rem calc(1.25rem + var(--sab));
 }
 /* Окно выбора: постоянная высота, листается только список внутри */
 dialog.sheet-tall[open] { display: flex; flex-direction: column; height: 88dvh; overflow: hidden; padding-bottom: 0; }
 .sheet .chip[aria-pressed="false"] { background: var(--raised); }
-.sheet-list { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--line) transparent; margin-inline: -1.25rem; padding: 0 1.25rem calc(1.25rem + env(safe-area-inset-bottom)); }
+.sheet-list { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--line) transparent; margin-inline: -1.25rem; padding: 0 1.25rem calc(1.25rem + var(--sab)); }
 .collapse-grid { display: grid; grid-template-rows: 0fr; visibility: hidden; opacity: 0; transition: grid-template-rows .32s cubic-bezier(.2, .7, .2, 1), opacity .25s ease, visibility .32s; }
 .collapse-grid.is-open { grid-template-rows: 1fr; visibility: visible; opacity: 1; }
 /* Рамка без движения, поэтому остаётся и при отключённых анимациях */
@@ -125,3 +126,27 @@ dialog.sheet[open] { animation: rise .2s ease-out; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* Экран входа: фото в цвете темы, которое уходит в фон */
+.auth-photo { position: absolute; inset: 0 0 auto; height: 62dvh; overflow: hidden; background: var(--accent); -webkit-mask-image: linear-gradient(#000 30%, rgb(0 0 0 / .25) 62%, transparent 88%); mask-image: linear-gradient(#000 30%, rgb(0 0 0 / .25) 62%, transparent 88%); }
+.auth-photo span, .stage-photo::before { content: ""; position: absolute; inset: 0; background: url("/exercises/img/pull-ups-1.webp") 50% 30% / cover; filter: grayscale(1) brightness(2.1) contrast(1.25); mix-blend-mode: multiply; }
+.auth-photo span { animation: drift 16s ease-in-out infinite alternate; }
+@keyframes drift { from { transform: scale(1.02); } to { transform: scale(1.12) translateY(-2%); } }
+.auth-form { animation: appear .45s cubic-bezier(.2, .7, .2, 1); }
+
+/* Компьютер: слева рассказ, справа телефон с сайтом внутри */
+.app-root { display: contents; }
+html[data-stage] .app-root { display: none; }
+html[data-stage] { overflow: hidden; scrollbar-gutter: auto; }
+.stage { position: relative; display: flex; align-items: center; justify-content: center; gap: clamp(2.5rem, 7vw, 8rem); height: 100dvh; padding: 0 clamp(2rem, 5vw, 6rem); overflow: hidden; }
+.stage-text { position: relative; flex: 0 1 620px; min-width: 0; }
+.stage-photo { position: absolute; inset: 0 0 0 46%; background: var(--accent); -webkit-mask-image: linear-gradient(90deg, transparent, #000 55%); mask-image: linear-gradient(90deg, transparent, #000 55%); }
+.phone { position: relative; transform-origin: 0 0; border-radius: 74px; background: #0b0b0c; box-shadow: 0 0 0 3px #8d8a84, 0 0 0 5px #45433f, 0 40px 80px rgb(0 0 0 / .4); }
+.phone-screen { display: block; width: 100%; height: 100%; border: 0; border-radius: 60px; background: var(--bg); }
+.phone-island { position: absolute; top: 25px; left: 50%; width: 122px; height: 35px; margin-left: -61px; border-radius: 99px; background: #000; pointer-events: none; }
+.phone-home { position: absolute; bottom: 21px; left: 50%; width: 140px; height: 5px; margin-left: -70px; border-radius: 99px; background: var(--text); pointer-events: none; }
+html[data-framed] { --sat: 54px; --sab: 22px; scrollbar-gutter: auto; scrollbar-width: none; }
+html[data-framed] * { scrollbar-width: none; }
+.status-bar { position: fixed; inset: -2px 0 auto; z-index: 30; height: 56px; display: flex; align-items: center; justify-content: space-between; padding: 4px 34px 0 48px; font-weight: 700; pointer-events: none; }
+.brand { color: var(--text); }
+:is([data-theme="black"], [data-theme="lime"], [data-theme="violet"], [data-theme="night"]) .brand { color: var(--accent); }

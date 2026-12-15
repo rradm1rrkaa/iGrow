@@ -150,7 +150,7 @@ export function ProgramEditor({ program, exercises }: { program: Program; exerci
         <ActionButton className="btn btn-danger w-full" action={deleteProgram.bind(null, program.id)} confirm={{ title: "Удалить программу?", text: "Она удалится навсегда. История тренировок останется.", yes: "Удалить" }}>Удалить программу</ActionButton>
       </div>
 
-      <div className="fixed inset-x-0 bottom-[calc(4rem+1px+env(safe-area-inset-bottom))] z-10 bg-bg">
+      <div className="fixed inset-x-0 bottom-[calc(4rem+1px+var(--sab))] z-10 bg-bg">
         <div className="mx-auto max-w-[560px] px-4 py-3">
           {message.error && <p role="alert" className="mb-2 text-danger">{message.error}</p>}
           <button type="button" className="btn btn-main w-full" disabled={busy || !dirty} onClick={save}>{busy ? "Сохраняем" : dirty ? "Сохранить программу" : message.ok ?? "Изменений нет"}</button>

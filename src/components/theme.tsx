@@ -12,6 +12,8 @@ const useTheme = (initial: string) => getTheme(useSyncExternalStore(subscribe, (
 function apply(id: string) {
   const t = getTheme(id);
   document.documentElement.setAttribute("data-theme", t.id);
+  // Сайт открыт внутри телефона на компьютере: страница вокруг меняется вместе с ним
+  if (parent !== self) parent.document.documentElement.setAttribute("data-theme", t.id);
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", t.bg);
   listeners.forEach((l) => l());
   setTheme(t.id).catch(() => { /* без сети тема держится до перезагрузки */ });
