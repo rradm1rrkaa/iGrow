@@ -131,10 +131,9 @@ dialog.sheet[open] { animation: rise .2s ease-out; }
 }
 
 /* Экран входа: фото в цвете темы, которое уходит в фон */
-.auth-photo { position: absolute; inset: 0 0 auto; height: 62dvh; overflow: hidden; background: var(--accent); -webkit-mask-image: linear-gradient(#000 30%, rgb(0 0 0 / .25) 62%, transparent 88%); mask-image: linear-gradient(#000 30%, rgb(0 0 0 / .25) 62%, transparent 88%); }
-.auth-photo span, .stage-photo::before { content: ""; position: absolute; inset: 0; background: url("/exercises/img/pull-ups-1.webp") 50% 30% / cover; filter: grayscale(1) brightness(2.1) contrast(1.25); mix-blend-mode: multiply; }
-.auth-photo span { animation: drift 16s ease-in-out infinite alternate; }
-@keyframes drift { from { transform: scale(1.02); } to { transform: scale(1.12) translateY(-2%); } }
+.auth-hero { position: relative; overflow: hidden; padding: calc(3rem + var(--sat)) 1.5rem 2.25rem; border-radius: 0 0 2rem 2rem; background: var(--accent); color: var(--on-accent); }
+.auth-plate { position: absolute; top: -18%; right: -30%; width: 88%; opacity: .16; animation: spin 90s linear infinite; }
+@keyframes spin { to { transform: rotate(1turn); } }
 .auth-form { animation: appear .45s cubic-bezier(.2, .7, .2, 1); }
 
 /* Компьютер: слева рассказ, справа телефон с сайтом внутри */
@@ -143,7 +142,7 @@ html[data-stage] .app-root { display: none; }
 html[data-stage] { overflow: hidden; scrollbar-gutter: auto; }
 .stage { position: relative; display: flex; align-items: center; justify-content: center; gap: clamp(2.5rem, 7vw, 8rem); height: 100dvh; padding: 0 clamp(2rem, 5vw, 6rem); overflow: hidden; }
 .stage-text { position: relative; flex: 0 1 620px; min-width: 0; }
-.stage-photo { position: absolute; inset: 0 0 0 46%; background: var(--accent); -webkit-mask-image: linear-gradient(90deg, transparent, #000 55%); mask-image: linear-gradient(90deg, transparent, #000 55%); }
+.stage-plate { position: absolute; right: -12vw; bottom: -22vh; width: 70vh; color: var(--accent); opacity: .5; animation: spin 120s linear infinite; }
 .phone { position: relative; transform-origin: 0 0; border-radius: 74px; background: #0b0b0c; box-shadow: 0 0 0 3px #8d8a84, 0 0 0 5px #45433f, 0 40px 80px rgb(0 0 0 / .4); }
 .phone-screen { display: block; width: 100%; height: 100%; border: 0; border-radius: 60px; background: var(--bg); }
 .phone-island { position: absolute; top: 25px; left: 50%; width: 122px; height: 35px; margin-left: -61px; border-radius: 99px; background: #000; pointer-events: none; }

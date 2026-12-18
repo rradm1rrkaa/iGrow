@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { signUp } from "@/actions/auth";
 import { AuthForm } from "@/components/auth-form";
+import { SocialSignIn } from "@/components/social-sign-in";
 
 export const metadata: Metadata = { title: "Регистрация" };
 
@@ -12,6 +13,7 @@ export default function Page() {
       <AuthForm action={signUp} submit="Создать аккаунт" pendingText="Создаём" email password="new-password">
         <p className="pt-2">Уже есть аккаунт? <Link className="link" href="/auth/sign-in">Войти</Link></p>
       </AuthForm>
+      <SocialSignIn />
     </>
   );
 }

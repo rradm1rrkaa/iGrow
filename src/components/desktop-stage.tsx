@@ -1,5 +1,7 @@
 "use client";
 import { usePathname } from "next/navigation";
+import { Plate } from "./plate";
+import { Quote } from "./quote";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 /** С этой ширины сайт показывается внутри телефона. То же число в скрипте layout.tsx. */
@@ -40,12 +42,12 @@ function Stage() {
   }, []);
   return (
     <div className="stage">
-      <div className="stage-photo" aria-hidden />
+      <Plate className="stage-plate" />
       <section className="stage-text">
         <p className="num text-[clamp(6rem,12vw,11rem)] brand">iGrow</p>
         <p className="num mt-5 text-[clamp(2rem,3.4vw,3.25rem)] !leading-none">Дневник тренировок, который помнит каждый подход</p>
         <p className="mt-6 max-w-[46ch] text-lg leading-relaxed text-muted">Соберите программу или возьмите готовую, тренируйтесь с таймером отдыха и смотрите, как растут рабочие веса. Калории и самочувствие рядом, в том же приложении.</p>
-        <p className="num mt-8 text-3xl">No pain — no gain</p>
+        <Quote className="num mt-8 max-w-[24ch] text-3xl" />
       </section>
       {size && (
         <div className="flex-none" style={{ width: (W + BEZEL * 2) * size.scale, height: (size.height + BEZEL * 2) * size.scale }}>

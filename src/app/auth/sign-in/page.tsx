@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { signIn } from "@/actions/auth";
 import { AuthForm } from "@/components/auth-form";
+import { SocialSignIn } from "@/components/social-sign-in";
 
 export const metadata: Metadata = { title: "Вход" };
 
@@ -17,6 +18,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ r
           <Link className="link py-2" href="/auth/forgot-password">Забыли пароль?</Link>
         </div>
       </AuthForm>
+      <SocialSignIn />
     </>
   );
 }
