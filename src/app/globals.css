@@ -152,3 +152,10 @@ html[data-framed] * { scrollbar-width: none; }
 .status-bar { position: fixed; inset: -2px 0 auto; z-index: 30; height: 56px; display: flex; align-items: center; justify-content: space-between; padding: 4px 34px 0 48px; font-weight: 700; pointer-events: none; }
 .brand { color: var(--text); }
 :is([data-theme="black"], [data-theme="lime"], [data-theme="violet"], [data-theme="night"]) .brand { color: var(--accent); }
+
+/* Политика и соглашение */
+.legal article > :is(p, ul) { margin-top: .9rem; line-height: 1.6; }
+.legal article h2 { margin-top: 2rem; }
+.legal article ul { padding-left: 1.25rem; list-style: disc; }
+.legal article li + li { margin-top: .4rem; }
+.legal article li::marker { color: var(--accent-ink); }

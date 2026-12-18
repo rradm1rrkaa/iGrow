@@ -1,7 +1,11 @@
 "use server";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { eq, sql } from "drizzle-orm";
 import { z } from "zod";
+import { db } from "@/db";
+import { authUser } from "@/db/auth-schema";
+import { requireUser } from "@/lib/session";
 import { auth } from "@/lib/auth/server";
 
 export type FormState = { error?: string; ok?: string; email?: string };
@@ -63,4 +67,16 @@ export async function resetPassword(_: FormState, form: FormData): Promise<FormS
   const { error } = await auth.resetPassword({ newPassword: password.data, token: String(form.get("token") ?? "") });
   if (error) return { error: explain(error) };
   redirect("/auth/sign-in?reset=1");
+}
+
+/** Удаляет аккаунт и все данные: тренировки, программы, питание и прочее удаляются каскадом. */
+export async function deleteAccount() {
+  const { id } = await requireUser();
+  await db.batch([
+    db.execute(sql`delete from neon_auth.session where "userId" = ${id}`),
+    db.execute(sql`delete from neon_auth.account where "userId" = ${id}`),
+    db.delete(authUser).where(eq(authUser.id, id)),
+  ]);
+  await auth.signOut().catch(() => {});
+  redirect("/auth/sign-up");
 }

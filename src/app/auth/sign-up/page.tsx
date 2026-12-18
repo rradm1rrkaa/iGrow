@@ -14,6 +14,7 @@ export default function Page() {
         <p className="pt-2">Уже есть аккаунт? <Link className="link" href="/auth/sign-in">Войти</Link></p>
       </AuthForm>
       <SocialSignIn />
+      <p className="mt-6 text-sm text-muted">Регистрируясь, вы принимаете <Link className="link" href="/terms">пользовательское соглашение</Link> и <Link className="link" href="/privacy">политику конфиденциальности</Link>.</p>
     </>
   );
 }

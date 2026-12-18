@@ -42,7 +42,7 @@ export default async function Page() {
                 <p className="flex justify-between gap-3"><b>{LABEL[l.state]}{l.muscle && `: ${MUSCLES[l.muscle].toLowerCase()}`}{l.state !== "better" && `, сила ${l.severity}`}</b><span className="flex-none text-muted">{fmtDate(l.date)}</span></p>
                 {l.comment && <p className="mt-1">{l.comment}</p>}
                 <p className="mt-1 text-sm text-muted">{l.verdict}</p>
-                {l.state !== "better" && (l.advice || (n === 0 && aiEnabled())) && <AdviceButton logId={l.id} advice={l.advice} />}
+                {l.state !== "better" && (l.advice || (n === 0 && aiEnabled())) && <AdviceButton logId={l.id} advice={l.advice} auto={n === 0} />}
               </li>
             ))}
           </ul>

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import Link from "next/link";
-import { signOut } from "@/actions/auth";
+import { deleteAccount, signOut } from "@/actions/auth";
 import { activateProgram } from "@/actions/programs";
 import { ActionButton } from "@/components/action-button";
 import { ProfileForm } from "@/components/profile-form";
@@ -48,6 +48,8 @@ export default async function Page() {
         <ProfileForm submit="Сохранить" initial={{ name: p.name, sex: p.sex, age: str(p.age), height: str(p.heightCm), weight: str(p.weightKg), activity: p.activity, goal: p.goal }} />
       </Spotlight>
       <form action={signOut}><button className="btn btn-danger w-full">Выйти из аккаунта</button></form>
+      <ActionButton action={deleteAccount} className="btn w-full text-danger" confirm={{ title: "Удалить аккаунт?", text: "Тренировки, программы, питание, самочувствие и переписка с ИИ-тренером удалятся навсегда. Отменить это нельзя.", yes: "Удалить навсегда" }}>Удалить аккаунт</ActionButton>
+      <p className="flex flex-wrap justify-center gap-x-5 text-sm"><Link className="link py-2" href="/privacy">Политика конфиденциальности</Link><Link className="link py-2" href="/terms">Пользовательское соглашение</Link></p>
     </div>
   );
 }
