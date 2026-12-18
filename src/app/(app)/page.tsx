@@ -73,8 +73,6 @@ export default async function Page() {
         </section>
       )}
 
-      <Link href="/wellbeing" className="btn !min-h-14 w-full"><HeartPulse size={22} aria-hidden />Как самочувствие?</Link>
-
       <section aria-label="Сводка" className="grid grid-cols-2 gap-3">
         <Link href="/history" className="card !p-4"><span className="num block text-6xl">{week}</span><span className="mt-2 block text-sm text-muted">{plural(week, "тренировка", "тренировки", "тренировок")} на этой неделе</span></Link>
         <Link href="/progress" className="card !p-4"><span className="num block text-6xl">{fmt(p.weightKg)}</span><span className="mt-2 block text-sm text-muted">кг, вес тела</span></Link>
@@ -94,6 +92,8 @@ export default async function Page() {
           ) : <span className="text-muted">Прогресс появится после второй тренировки с тем же упражнением.</span>}
         </Link>
       </section>
+
+      <Link href="/wellbeing" className="btn !min-h-14 w-full"><HeartPulse size={22} aria-hidden />Как самочувствие?</Link>
     </div>
   );
 }
