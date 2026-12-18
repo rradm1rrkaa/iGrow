@@ -20,6 +20,8 @@ export function ExerciseBrowser({ items, onPick, initialMuscle }: {
   const [limit, setLimit] = useState(PAGE);
   const equipments = [...items.reduce((m, e) => m.set(e.equipment, (m.get(e.equipment) ?? 0) + 1), new Map<string, number>())]
     .filter(([, n]) => n >= 5).sort((a, b) => b[1] - a[1]).map(([k]) => [k, k] as const);
+  // Поиск не длиннее самого длинного названия плюс 5 символов
+  const maxQuery = Math.max(0, ...items.map((e) => e.name.length)) + 5;
   const norm = (s: string) => s.toLowerCase().replaceAll("ё", "е");
   const found = items.filter((e) =>
     (!group || groupOf(e.muscle) === group) && (group !== "shoulders" || !delt || e.muscle === delt) && (!equip || e.equipment === equip) &&
@@ -41,7 +43,7 @@ export function ExerciseBrowser({ items, onPick, initialMuscle }: {
     <div className={onPick ? "flex min-h-0 flex-1 flex-col" : ""}>
       <div className="relative flex-none">
         <Search size={20} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted" aria-hidden />
-        <input className="input !pl-12" type="search" placeholder="Название, мышца или оборудование" aria-label="Поиск упражнения" value={q} maxLength={60} onChange={(e) => { setQ(e.target.value); setLimit(PAGE); }} />
+        <input className="input !pl-12" type="search" placeholder="Название, мышца или оборудование" aria-label="Поиск упражнения" value={q} maxLength={maxQuery} onChange={(e) => { setQ(e.target.value); setLimit(PAGE); }} />
       </div>
       <div className="mt-3 flex-none"><ChipRow label="Группа мышц" value={group} onChange={(id) => { setGroup(id); setDelt(""); setLimit(PAGE); }} options={[["", "Все"], ...GROUPS.filter(([id]) => items.some((e) => groupOf(e.muscle) === id))]} /></div>
       {group === "shoulders" && (
