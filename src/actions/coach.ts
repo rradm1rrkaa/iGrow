@@ -58,7 +58,7 @@ export async function wellbeingAdvice(logId: string): Promise<{ error?: string; 
   const r = await aiText([
     { role: "system", content: `${COACH_RULES}\n\nДанные о человеке (сегодня ${p.today}):\n${ctx.text}` },
     { role: "user", content: `Отметка самочувствия: ${state}${log.muscle ? ` (${MUSCLES[log.muscle]})` : ""}, сила ${log.severity} из 3.${log.comment ? ` Комментарий: «${log.comment}».` : ""}
-Приложение уже решило: «${log.verdict}». Не меняй это решение. Коротко объясни, почему оно разумное, и дай 2–3 практических совета на сегодня и завтра.` },
+Приложение уже решило: «${log.verdict}». Не меняй это решение. Одним-двумя предложениями объясни, почему оно разумное, и дай 2–3 коротких практических совета на сегодня и завтра. Всего не больше 600 символов.` },
   ]);
   if (!r.ok) return { error: r.error };
   const advice = r.data.slice(0, 2000);

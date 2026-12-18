@@ -47,7 +47,14 @@ async function call(messages: AiMessage[], schema?: { name: string; schema: obje
   return { ok: false, error: fail };
 }
 
-export const aiText = (messages: AiMessage[]) => call(messages);
+// Убирает Markdown, если модель всё же его прислала
+const plain = (t: string) =>
+  t.replace(/\*\*|__/g, "").replace(/^#{1,6}\s*/gm, "").replace(/^\s*[-*]\s+/gm, "— ").replace(/\n{3,}/g, "\n\n").trim();
+
+export async function aiText(messages: AiMessage[]): Promise<AiResult<string>> {
+  const r = await call(messages);
+  return r.ok ? { ok: true, data: plain(r.data) } : r;
+}
 
 export async function aiJson<T>(messages: AiMessage[], name: string, schema: object): Promise<AiResult<T>> {
   const r = await call(messages, { name, schema });
