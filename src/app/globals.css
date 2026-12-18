@@ -123,6 +123,9 @@ dialog.sheet-tall[open] { display: flex; flex-direction: column; height: 88dvh; 
 @keyframes appear { from { transform: translateY(12px); opacity: 0; } }
 dialog.sheet[open] { animation: rise .2s ease-out; }
 @keyframes rise { from { transform: translateY(24px); opacity: .4; } }
+/* Две фазы движения сменяют друг друга, как гифка */
+.motion-frame { animation: motion 2.4s ease-in-out infinite; }
+@keyframes motion { 0%, 38% { opacity: 0; } 50%, 88% { opacity: 1; } 100% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }

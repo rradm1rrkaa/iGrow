@@ -2,6 +2,8 @@ import { desc, eq } from "drizzle-orm";
 import type { Metadata } from "next";
 import { endPhase } from "@/actions/wellbeing";
 import { ActionButton } from "@/components/action-button";
+import { AdviceButton } from "@/components/advice-button";
+import { aiEnabled } from "@/lib/ai";
 import { WellbeingForm } from "@/components/wellbeing-form";
 import { db } from "@/db";
 import { wellbeingLogs } from "@/db/schema";
@@ -35,11 +37,12 @@ export default async function Page() {
         <section>
           <h2 className="h2 mb-3">Записи</h2>
           <ul className="divide-y divide-line">
-            {logs.map((l) => (
+            {logs.map((l, n) => (
               <li key={l.id} className="py-3">
                 <p className="flex justify-between gap-3"><b>{LABEL[l.state]}{l.muscle && `: ${MUSCLES[l.muscle].toLowerCase()}`}{l.state !== "better" && `, сила ${l.severity}`}</b><span className="flex-none text-muted">{fmtDate(l.date)}</span></p>
                 {l.comment && <p className="mt-1">{l.comment}</p>}
                 <p className="mt-1 text-sm text-muted">{l.verdict}</p>
+                {l.state !== "better" && (l.advice || (n === 0 && aiEnabled())) && <AdviceButton logId={l.id} advice={l.advice} />}
               </li>
             ))}
           </ul>

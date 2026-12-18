@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Check } from "lucide-react";
+import { Check, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { activateProgram, createEmpty, createFromTemplate, deleteProgram } from "@/actions/programs";
 import { Fold } from "@/components/collapse";
@@ -103,7 +103,10 @@ export default async function Page() {
             </li>
           ))}
         </ul>
-        <ActionButton className="btn mt-4 w-full" action={createEmpty}>Создать с нуля</ActionButton>
+        <div className="mt-4 grid gap-2">
+          <Link href="/program/ai" className="btn btn-main w-full"><Sparkles size={20} aria-hidden />Собрать с ИИ-тренером</Link>
+          <ActionButton className="btn w-full" action={createEmpty}>Создать с нуля</ActionButton>
+        </div>
       </section>
     </div>
   );

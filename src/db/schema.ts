@@ -107,6 +107,7 @@ export const wellbeingLogs = pgTable("wellbeing_logs", {
   muscle: text("muscle"),
   comment: text("comment").notNull().default(""),
   verdict: text("verdict").notNull(),
+  advice: text("advice"), // совет ИИ-тренера, создаётся по кнопке
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [index("wellbeing_user_date_idx").on(t.userId, t.date)]);
 
@@ -136,3 +137,12 @@ export const foodLogs = pgTable("food_logs", {
   fat: real("fat").notNull(),
   carbs: real("carbs").notNull(),
 }, (t) => [index("food_logs_user_date_idx").on(t.userId, t.date)]);
+
+// Переписка с ИИ-тренером. По ней же считается дневной лимит вопросов.
+export const coachMessages = pgTable("coach_messages", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  userId: owner(),
+  role: text("role").$type<"user" | "assistant">().notNull(),
+  content: text("content").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [index("coach_messages_user_idx").on(t.userId, t.createdAt)]);

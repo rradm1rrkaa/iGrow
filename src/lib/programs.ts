@@ -22,7 +22,7 @@ export const getPrograms = cache(async (userId: string): Promise<Program[]> => {
       if (day.programId !== p.id) continue;
       if (!days.has(day.id)) days.set(day.id, { weekday: day.weekday, name: day.name, items: [] });
       if (item && ex) days.get(day.id)!.items.push({
-        exerciseId: ex.id, name: ex.name, muscle: ex.muscle, kind: ex.kind, step: ex.step, photo: ex.photos[0] ?? null, equipment: ex.equipment,
+        exerciseId: ex.id, name: ex.name, muscle: ex.muscle, kind: ex.kind, step: ex.step, photo: ex.photos[0] ?? null, photo2: ex.photos[1] ?? null, equipment: ex.equipment,
         sets: item.sets, repsMin: item.repsMin, repsMax: item.repsMax, weight: item.weight, rir: item.rir, restSec: item.restSec,
       } satisfies PlanItem);
     }

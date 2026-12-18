@@ -15,6 +15,13 @@
       "when": 1797315073140,
       "tag": "0001_workout_notes",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797568665851,
+      "tag": "0002_ai_coach",
+      "breakpoints": true
     }
   ]
 }

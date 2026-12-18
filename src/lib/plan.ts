@@ -2,7 +2,7 @@
 import { addDays, diffDays, weekdayOf } from "./dates";
 
 export type PlanItem = {
-  exerciseId: string; name: string; muscle: string; kind: "weight" | "bodyweight" | "time"; step: number; photo: string | null; equipment: string;
+  exerciseId: string; name: string; muscle: string; kind: "weight" | "bodyweight" | "time"; step: number; photo: string | null; photo2?: string | null; equipment: string;
   sets: number; repsMin: number; repsMax: number; weight: number | null; rir: string; restSec: number;
 };
 export type ProgramDay = { weekday: number; name: string; items: PlanItem[] };

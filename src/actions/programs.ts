@@ -59,6 +59,27 @@ export async function createEmpty() {
   redirect(`/program/${await create(userId, "Моя программа", [])}`);
 }
 
+/** Новая программа целиком, например собранная ИИ-тренером. Становится активной. */
+export async function createProgram(input: ProgramInput): Promise<{ error?: string }> {
+  const { userId } = await requireProfile();
+  const parsed = Input.safeParse(input);
+  if (!parsed.success) return { error: parsed.error.issues[0].message };
+  const check = await checkItems(parsed.data.days);
+  if (check) return { error: check };
+  await create(userId, parsed.data.name, parsed.data.days);
+  redirect(`/program`);
+}
+
+async function checkItems(days: ProgramInput["days"]) {
+  const ids = [...new Set(days.flatMap((d) => d.items.map((i) => i.exerciseId)))];
+  if (!ids.length) return null;
+  const found = await db.select({ id: exercises.id, kind: exercises.kind }).from(exercises).where(inArray(exercises.id, ids));
+  if (found.length !== ids.length) return "Одного из упражнений нет в базе";
+  const timed = new Set(found.filter((e) => e.kind === "time").map((e) => e.id));
+  if (days.some((d) => d.items.some((i) => !timed.has(i.exerciseId) && i.repsMax > LIMITS.planReps))) return `Повторы: от 1 до ${LIMITS.planReps}`;
+  return null;
+}
+
 export async function saveProgram(id: string, input: ProgramInput): Promise<{ error?: string }> {
   const user = await requireUser();
   if (!z.uuid().safeParse(id).success) return { error: "Программа не найдена" };
@@ -69,13 +90,8 @@ export async function saveProgram(id: string, input: ProgramInput): Promise<{ er
   }
   const [mine] = await db.select({ id: programs.id }).from(programs).where(own(id, user.id));
   if (!mine) return { error: "Программа не найдена" };
-  const ids = [...new Set(parsed.data.days.flatMap((d) => d.items.map((i) => i.exerciseId)))];
-  if (ids.length) {
-    const found = await db.select({ id: exercises.id, kind: exercises.kind }).from(exercises).where(inArray(exercises.id, ids));
-    if (found.length !== ids.length) return { error: "Одного из упражнений нет в базе" };
-    const timed = new Set(found.filter((e) => e.kind === "time").map((e) => e.id));
-    if (parsed.data.days.some((d) => d.items.some((i) => !timed.has(i.exerciseId) && i.repsMax > LIMITS.planReps))) return { error: `Повторы: от 1 до ${LIMITS.planReps}` };
-  }
+  const check = await checkItems(parsed.data.days);
+  if (check) return { error: check };
   const { rows, items } = dayRows(id, parsed.data.days);
   await db.batch([
     db.update(programs).set({ name: parsed.data.name }).where(own(id, user.id)),

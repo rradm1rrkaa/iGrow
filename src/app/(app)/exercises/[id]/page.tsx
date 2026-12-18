@@ -24,16 +24,10 @@ export default async function Page({ params }: Props) {
         <Link href="/exercises" className="btn btn-sm mb-3 !bg-transparent !pl-0 text-muted"><ChevronLeft size={20} aria-hidden />Все упражнения</Link>
         <h1 className="h1">{e.name}</h1>
       </div>
-      {e.photos.length ? (
-        <div className="no-bar -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4" tabIndex={0} role="group" aria-label="Фото техники">
-          {e.photos.map((p, i) => (
-            <figure key={p} className="w-[86%] flex-none snap-center">
-              <ExercisePhoto photo={p} name={`${e.name}, ${i ? "конец" : "начало"} движения`} className="aspect-[3/2] w-full rounded-3xl" />
-              <figcaption className="mt-2 text-sm text-muted">{i ? "Вторая фаза" : "Первая фаза"}</figcaption>
-            </figure>
-          ))}
-        </div>
-      ) : <ExercisePhoto name={e.name} className="aspect-[16/9] w-full rounded-3xl" />}
+      <figure>
+        <ExercisePhoto photo={e.photos[0]} motion={e.photos[1]} name={e.name} className="aspect-[3/2] w-full rounded-3xl" />
+        {e.photos.length > 1 && <figcaption className="mt-2 text-sm text-muted">Начало и конец движения сменяют друг друга</figcaption>}
+      </figure>
       <dl className="divide-y divide-line">
         {facts.map(([k, v]) => <div key={k} className="grid grid-cols-[8.5rem_minmax(0,1fr)] gap-3 py-3"><dt className="text-muted">{k}</dt><dd className="font-semibold">{v}</dd></div>)}
       </dl>
@@ -43,10 +37,10 @@ export default async function Page({ params }: Props) {
           {e.steps.map((s, i) => <li key={s} className="grid grid-cols-[2rem_minmax(0,1fr)] items-baseline"><span className="num text-2xl text-accent-ink">{i + 1}</span><span>{s}</span></li>)}
         </ol>
       </section>
-      <section className="card">
+      {e.mistakes.length > 0 && <section className="card">
         <h2 className="h2 mb-3">Частые ошибки</h2>
         <ul className="list-disc space-y-2 pl-5 marker:text-down">{e.mistakes.map((m) => <li key={m}>{m}</li>)}</ul>
-      </section>
+      </section>}
       <Link href={`/progress/${e.id}`} className="btn w-full">Моя история упражнения</Link>
       {similar.length > 0 && (
         <section>

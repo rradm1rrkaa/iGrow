@@ -1,5 +1,14 @@
 /* eslint-disable @next/next/no-img-element -- фото уже сжаты в webp нужного размера */
-export function ExercisePhoto({ photo, name, className = "" }: { photo?: string; name: string; className?: string }) {
+/** Фото упражнения. Если есть второй кадр (motion), фазы движения плавно сменяют друг друга, как гифка. */
+export function ExercisePhoto({ photo, motion, name, className = "" }: { photo?: string; motion?: string; name: string; className?: string }) {
+  if (photo && motion) {
+    return (
+      <div role="img" aria-label={`${name}: две фазы движения`} className={`relative overflow-hidden bg-raised ${className}`}>
+        <img src={photo} alt="" width={800} height={533} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+        <img src={motion} alt="" width={800} height={533} loading="lazy" className="motion-frame absolute inset-0 h-full w-full object-cover" />
+      </div>
+    );
+  }
   if (photo) return <img src={photo} alt={name} width={800} height={533} loading="lazy" className={`bg-raised object-cover ${className}`} />;
   return (
     <div role="img" aria-label={`${name}: фото нет`} className={`grid place-items-center bg-raised text-muted ${className}`}>

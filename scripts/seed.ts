@@ -1,6 +1,7 @@
 // npm run db:seed: заполняет базу упражнений и продуктов.
 // Если задан DEMO_EMAIL, заливает демо-историю в этот (уже зарегистрированный) аккаунт. Повторный запуск безопасен.
 import { createHash } from "node:crypto";
+import { existsSync, readFileSync } from "node:fs";
 import { neon } from "@neondatabase/serverless";
 import { and, eq, isNull, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/neon-http";
@@ -14,11 +15,16 @@ import * as t from "../src/db/schema";
 const db = drizzle(neon(process.env.DATABASE_URL!));
 const uuidFrom = (s: string) => createHash("sha256").update(s).digest("hex").replace(/^(.{8})(.{4}).(.{3}).(.{3})(.{12}).*$/, "$1-$2-4$3-8$4-$5");
 
+// Вся база free-exercise-db, переведённая скриптом exercises-import.mjs
+const EXTRA: (typeof t.exercises.$inferInsert)[] = existsSync("src/data/exercises-extra.json")
+  ? JSON.parse(readFileSync("src/data/exercises-extra.json", "utf8")) : [];
+
 async function base() {
-  await db.insert(t.exercises).values(EXERCISES.map(({ photo, ...e }) => ({
+  const rows = [...EXERCISES.map(({ photo, ...e }) => ({
     ...e, kind: e.kind ?? "weight", step: e.step ?? 2.5,
     photos: photo ? [0, 1].map((i) => `/exercises/img/${e.id}-${i}.webp`) : [],
-  }))).onConflictDoUpdate({
+  })), ...EXTRA];
+  for (let i = 0; i < rows.length; i += 200) await db.insert(t.exercises).values(rows.slice(i, i + 200)).onConflictDoUpdate({
     target: t.exercises.id,
     set: Object.fromEntries((["name", "muscle", "primary", "secondary", "equipment", "kind", "step", "steps", "mistakes", "photos"] as const)
       .map((k) => [k, sql.raw(`excluded."${t.exercises[k].name}"`)])),
@@ -27,7 +33,7 @@ async function base() {
   const fresh = FOODS.filter((f) => !known.has(f.name));
   if (fresh.length) await db.insert(t.foods).values(fresh);
   for (const f of FOODS) if (known.has(f.name)) await db.update(t.foods).set(f).where(eq(t.foods.id, known.get(f.name)!));
-  console.log(`Упражнений: ${EXERCISES.length}, продуктов: ${FOODS.length}`);
+  console.log(`Упражнений: ${rows.length}, продуктов: ${FOODS.length}`);
 }
 
 async function demo(email: string) {

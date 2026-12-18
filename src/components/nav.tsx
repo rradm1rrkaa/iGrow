@@ -1,5 +1,5 @@
 "use client";
-import { ChartNoAxesColumnIncreasing, ClipboardList, Dumbbell, Flame, House, UserRound } from "lucide-react";
+import { ChartNoAxesColumnIncreasing, ClipboardList, Dumbbell, Flame, House, MessageCircleQuestion, UserRound } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ThemeToggle } from "./theme";
@@ -22,6 +22,7 @@ export function Shell({ children, theme }: { children: React.ReactNode; theme: s
         <Link href="/" className="num py-2 text-3xl text-accent-ink">iGrow</Link>
         <div className="flex gap-2">
           <ThemeToggle current={theme} />
+          <Link href="/coach" className={`icon-btn ${path === "/coach" ? "bg-accent !text-on-accent" : "bg-surface"}`} aria-label="ИИ-тренер" aria-current={path === "/coach" ? "page" : undefined}><MessageCircleQuestion size={22} aria-hidden /></Link>
           <Link href="/profile" className="icon-btn bg-surface" aria-label="Профиль"><UserRound size={22} aria-hidden /></Link>
         </div>
       </header>

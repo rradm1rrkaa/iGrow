@@ -93,7 +93,7 @@ export function ActiveWorkout({ userId, plan, exercises, last }: { userId: strin
     scrollTo({ top: 0 });
   }
   const fromBase = (e: ExerciseLite, base: Pick<PlanItem, "sets" | "repsMin" | "repsMax" | "rir" | "restSec">): DraftItem =>
-    toItem({ ...base, exerciseId: e.id, name: e.name, muscle: e.muscle, kind: e.kind, step: e.step, photo: e.photos[0] ?? null, equipment: e.equipment, weight: null }, d.items.length);
+    toItem({ ...base, exerciseId: e.id, name: e.name, muscle: e.muscle, kind: e.kind, step: e.step, photo: e.photos[0] ?? null, photo2: e.photos[1] ?? null, equipment: e.equipment, weight: null }, d.items.length);
   function pick(e: ExerciseLite) {
     if (sheet === "replace") {
       const same = (e.kind === "time") === (item.kind === "time");
@@ -136,7 +136,7 @@ export function ActiveWorkout({ userId, plan, exercises, last }: { userId: strin
       </header>
 
       {d.timer ? <RestTimer timer={d.timer} onChange={(timer) => set({ timer })} onClose={() => set({ timer: null })} />
-        : <ExercisePhoto key={item.exerciseId} photo={item.photo ?? undefined} name={item.name} className="aspect-[16/9] w-full rounded-3xl" />}
+        : <ExercisePhoto key={item.exerciseId} photo={item.photo ?? undefined} motion={item.photo2 ?? undefined} name={item.name} className="aspect-[16/9] w-full rounded-3xl" />}
 
       <section className="mt-5">
         <h2 className="h1">{item.name}</h2>
