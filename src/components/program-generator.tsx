@@ -29,7 +29,7 @@ export function ProgramGenerator({ enabled }: { enabled: boolean }) {
       </section>
       {program.days.map((d) => (
         <section key={d.weekday}>
-          <h3 className="h2 mb-2">{WEEKDAYS[d.weekday - 1]} · {d.name}</h3>
+          <h3 className="h2 mb-2">{WEEKDAYS[d.weekday - 1]}{d.name !== WEEKDAYS[d.weekday - 1] && ` · ${d.name}`}</h3>
           <ul className="divide-y divide-line rounded-3xl bg-surface px-4">
             {d.items.map((i) => (
               <li key={i.exerciseId} className="flex items-baseline justify-between gap-3 py-3">

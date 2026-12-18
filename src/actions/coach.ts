@@ -118,8 +118,8 @@ export async function generateProgram(input: { weekdays: number[]; wishes: strin
 - Используй только упражнения из каталога, exerciseId — точно из него. 4–7 упражнений в день, сначала базовые, потом изолирующие.
 - Каждая крупная группа мышц 2 раза в неделю, если позволяет число дней. Учитывай стаж: новичку меньше подходов и упражнений.
 - sets 2–5; для упражнений с весом и без веса repsMin–repsMax от 5 до 20, для kind "time" это секунды 15–90. rir — запас повторов строкой: "1", "2" или "3". restSec 60–180.
-- startWeight — стартовый вес в кг для kind "weight", осторожный, с запасом; для остальных 0. Если по упражнению есть оценка максимума, всё равно укажи число, приложение пересчитает его само.
-- name — название программы до 40 символов, названия дней до 40 символов. comment — 2–3 предложения, почему программа такая.
+- startWeight — стартовый вес в кг для kind "weight", осторожный, с запасом; для остальных 0. Если по упражнению есть оценка максимума, всё равно укажи число, приложение пересчитает его само. Новичку (меньше 8 тренировок) ориентиры от веса тела: присед 0,5, жим лёжа 0,4, тяги и жимы в тренажёрах 0,4, гантель на руку 0,1–0,15, изоляция на блоке 0,15–0,2.
+- name — название программы до 40 символов, названия дней до 40 символов и по сути тренировки (например «Грудь и спина»), а не день недели. comment — 2–3 предложения, почему программа такая.
 - Учитывай пожелания человека и разговор с тренером ниже.
 Каталог в формате [id, название, мышца, оборудование, kind]: ${JSON.stringify(CATALOG.map((e) => [e.id, e.name, e.muscle, e.equipment, e.kind]))}` },
     { role: "user", content: `Данные о человеке:\n${ctx.text}\n\nРазговор с тренером:\n${past.map((m) => `${m.role === "user" ? "Человек" : "Тренер"}: ${m.content}`).join("\n") || "нет"}\n\nПожелания: ${wishes || "нет"}` },
@@ -142,7 +142,7 @@ export async function generateProgram(input: { weekdays: number[]; wishes: strin
         if (e.kind === "weight") {
           const max = ctx.maxes.get(e.id)?.kg;
           if (max) { weight = workingWeight(max, repsMin, rir, e.step); fromHistory.push(e.id); }
-          else if (i.startWeight > 0) weight = roundTo(Math.min(i.startWeight, p.weightKg * 1.5, LIMITS.weight), e.step);
+          else if (i.startWeight > 0) weight = roundTo(Math.min(i.startWeight, p.weightKg * (ctx.workouts < 8 ? 0.8 : 1.5), LIMITS.weight), e.step);
         }
         return { exerciseId: e.id, sets: clamp(i.sets, 1, 6), repsMin, repsMax, rir, restSec: clamp(i.restSec, 30, 300), weight };
       }),
