@@ -13,7 +13,12 @@ const BUSY = "ИИ-тренер сейчас перегружен: беспла�
 
 async function call(messages: AiMessage[], schema?: { name: string; schema: object }): Promise<AiResult<string>> {
   if (!aiEnabled()) return { ok: false, error: "ИИ-тренер пока не подключён" };
-  for (const model of MODELS) {
+  if (schema) messages = [...messages, { role: "system", content: "Ответ — один JSON-объект строго по схеме (не массив), без текста вокруг." }];
+  // Каждая модель получает две попытки: иногда она возвращает JSON не по схеме
+  let fail = BUSY;
+  const limited = new Set<string>();
+  for (const model of MODELS.flatMap((m) => [m, m])) {
+    if (limited.has(model)) continue;
     let res: Response;
     try {
       res = await fetch(URL, {
@@ -28,16 +33,18 @@ async function call(messages: AiMessage[], schema?: { name: string; schema: obje
     } catch {
       return { ok: false, error: "ИИ-тренер не ответил вовремя. Попробуйте ещё раз." };
     }
-    if (res.status === 429) continue; // лимит этой модели, пробуем запасную
+    if (res.status === 429) { limited.add(model); continue; } // лимит этой модели, пробуем запасную
     if (!res.ok) {
-      console.error("Groq", res.status, (await res.text()).slice(0, 300));
+      const body = await res.text();
+      if (res.status === 400 && body.includes("json_validate_failed")) { fail = "ИИ-тренер ответил в неверном формате. Попробуйте ещё раз."; continue; }
+      console.error("Groq", res.status, body.slice(0, 300));
       return { ok: false, error: "ИИ-тренер сейчас недоступен. Попробуйте позже." };
     }
     const text: string | undefined = (await res.json()).choices?.[0]?.message?.content;
     if (!text?.trim()) return { ok: false, error: "ИИ-тренер вернул пустой ответ. Попробуйте ещё раз." };
     return { ok: true, data: text.trim() };
   }
-  return { ok: false, error: BUSY };
+  return { ok: false, error: fail };
 }
 
 export const aiText = (messages: AiMessage[]) => call(messages);
