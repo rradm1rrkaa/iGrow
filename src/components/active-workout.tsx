@@ -161,19 +161,18 @@ export function ActiveWorkout({ userId, plan, exercises, last }: { userId: strin
         )}
 
         <div className="sticky bottom-3 z-10 mt-5">
-          {percent === 100 && doneSets > 0
+          {d.items.every(finished) && doneSets > 0
             ? <button type="button" className="btn btn-main !min-h-16 w-full text-xl" disabled={busy} onClick={finish}>{busy ? "Сохраняем" : "Завершить тренировку"}</button>
             : item.skipped ? <button type="button" className="btn btn-main !min-h-16 w-full text-xl" onClick={() => patchItem({ skipped: false })}>Вернуть упражнение</button>
             : finished(item) ? <button type="button" className="btn btn-main !min-h-16 w-full text-xl" onClick={() => set({ current: nextOpen(d.items) })}>К следующему упражнению</button>
             : <button type="button" className="btn btn-main !min-h-16 w-full text-xl" onClick={() => setSheet("set")}>Заполнить подход</button>}
         </div>
         {error && <p role="alert" className="mt-3 text-danger">{error}</p>}
-        <div className="mt-3 grid grid-cols-2 gap-2">
-          <button type="button" className="btn" onClick={() => patchItem({ sets: Math.max(item.sets, item.done.length) + 1, skipped: false })}>Добавить подход</button>
-          <button type="button" className="btn" onClick={() => setSheet("replace")}>Заменить</button>
-          <button type="button" className="btn" disabled={finished(item)} onClick={() => { const items = d.items.map((i, n) => (n === d.current ? { ...i, skipped: true } : i)); set({ items, current: nextOpen(items) }); }}>Пропустить</button>
-          <button type="button" className="btn" disabled={!!d.timer} onClick={() => { unlockSound(); set({ timer: startTimer(item.restSec) }); scrollTo({ top: 0 }); }}><TimerIcon size={18} aria-hidden />Таймер</button>
-          <button type="button" className="btn col-span-2" onClick={() => setSheet("note")}><MessageSquare size={18} aria-hidden />{item.note ? "Изменить комментарий" : "Комментарий"}</button>
+        <div className="mt-3 grid grid-cols-[1fr_1fr_3.25rem_3.25rem] gap-2">
+          <button type="button" className="btn !px-2" disabled={finished(item)} onClick={() => { const items = d.items.map((i, n) => (n === d.current ? { ...i, skipped: true } : i)); set({ items, current: nextOpen(items) }); }}>Пропустить</button>
+          <button type="button" className="btn !px-2" onClick={() => setSheet("replace")}>Заменить</button>
+          <button type="button" className="btn !px-0" aria-label="Таймер отдыха" title="Таймер отдыха" disabled={!!d.timer} onClick={() => { unlockSound(); set({ timer: startTimer(item.restSec) }); scrollTo({ top: 0 }); }}><TimerIcon size={22} aria-hidden /></button>
+          <button type="button" className="btn !px-0" aria-label={item.note ? "Изменить комментарий" : "Комментарий к упражнению"} title="Комментарий" onClick={() => setSheet("note")}><MessageSquare size={22} aria-hidden /></button>
         </div>
       </section>
 
