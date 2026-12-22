@@ -7,6 +7,7 @@ import { db } from "@/db";
 import { bodyWeights, profiles } from "@/db/schema";
 import { isDate, todayIn } from "@/lib/dates";
 import { parseNum } from "@/lib/format";
+import { isUuid } from "@/lib/guard";
 import { ACTIVITY, GOALS, type Activity, type Goal } from "@/lib/profile";
 import { requireProfile, requireUser } from "@/lib/session";
 import { THEMES } from "@/lib/themes";
@@ -64,6 +65,7 @@ export async function saveBodyWeight(date: string, kgRaw: string): Promise<{ err
 
 export async function deleteBodyWeight(id: string) {
   const { id: userId } = await requireUser();
+  if (!isUuid(id)) return;
   await db.delete(bodyWeights).where(and(eq(bodyWeights.id, id), eq(bodyWeights.userId, userId)));
   await syncWeight(userId);
 }

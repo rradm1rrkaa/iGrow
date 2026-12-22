@@ -5,8 +5,9 @@ import { EXERCISES } from "@/data/exercises";
 import { db } from "@/db";
 import { coachMessages, wellbeingLogs } from "@/db/schema";
 import { aiJson, aiText, type AiMessage } from "@/lib/ai";
-import { COACH_LIMIT, COACH_RULES, coachContext, usedToday } from "@/lib/coach";
+import { COACH_LIMIT, COACH_RULES, coachContext, takeAiCall } from "@/lib/coach";
 import { WEEKDAYS } from "@/lib/dates";
+import { isUuid } from "@/lib/guard";
 import { LIMITS } from "@/lib/limits";
 import { MUSCLES } from "@/lib/muscles";
 import { requireProfile } from "@/lib/session";
@@ -23,7 +24,7 @@ export async function askCoach(text: string): Promise<{ error?: string; reply?: 
   const p = await requireProfile();
   const question = String(text ?? "").trim().slice(0, MAX_TEXT);
   if (!question) return { error: "Напишите вопрос" };
-  if ((await usedToday(p.userId)) >= COACH_LIMIT) return { error: `На сегодня лимит: ${COACH_LIMIT} вопросов. Возвращайтесь завтра.` };
+  if (!(await takeAiCall(p.userId))) return { error: `На сегодня лимит: ${COACH_LIMIT} вопросов. Возвращайтесь завтра.` };
   const [ctx, past] = await Promise.all([coachContext(p), history(p.userId, 12)]);
   const r = await aiText([
     { role: "system", content: `${COACH_RULES}\n\nДанные о человеке (сегодня ${p.today}):\n${ctx.text}` },
@@ -49,10 +50,11 @@ export async function clearCoach() {
 /** Совет ИИ к записи о самочувствии. Решение приложения (пауза, разгрузка) не меняется, ИИ его объясняет. */
 export async function wellbeingAdvice(logId: string): Promise<{ error?: string; advice?: string }> {
   const p = await requireProfile();
+  if (!isUuid(logId)) return { error: "Запись не найдена" };
   const [log] = await db.select().from(wellbeingLogs).where(and(eq(wellbeingLogs.id, logId), eq(wellbeingLogs.userId, p.userId)));
   if (!log) return { error: "Запись не найдена" };
   if (log.advice) return { advice: log.advice };
-  if ((await usedToday(p.userId)) >= COACH_LIMIT) return { error: `На сегодня лимит: ${COACH_LIMIT} вопросов. Возвращайтесь завтра.` };
+  if (!(await takeAiCall(p.userId))) return { error: `На сегодня лимит: ${COACH_LIMIT} вопросов. Возвращайтесь завтра.` };
   const ctx = await coachContext(p);
   const state = { soreness: "крепатура", hangover: "отходняк после вечеринки", sick: "болезнь", overtrained: "перетренированность", better: "стало лучше" }[log.state];
   const r = await aiText([
@@ -108,7 +110,7 @@ export async function generateProgram(input: { weekdays: number[]; wishes: strin
   const weekdays = [...new Set((input.weekdays ?? []).map(Number))].filter((d) => d >= 1 && d <= 7).sort();
   if (weekdays.length < 2 || weekdays.length > 6) return { error: "Выберите от 2 до 6 дней" };
   const wishes = String(input.wishes ?? "").trim().slice(0, MAX_TEXT);
-  if ((await usedToday(p.userId)) >= COACH_LIMIT) return { error: `На сегодня лимит: ${COACH_LIMIT} вопросов. Возвращайтесь завтра.` };
+  if (!(await takeAiCall(p.userId))) return { error: `На сегодня лимит: ${COACH_LIMIT} вопросов. Возвращайтесь завтра.` };
   const [ctx, past] = await Promise.all([coachContext(p), history(p.userId, 10)]);
 
   const r = await aiJson<AiProgram>([

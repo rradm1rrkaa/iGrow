@@ -5,6 +5,7 @@ import { z } from "zod";
 import { db } from "@/db";
 import { exercises, profiles, programDays, programExercises, programs, sets, workouts } from "@/db/schema";
 import { isDate } from "@/lib/dates";
+import { isFull } from "@/lib/guard";
 import { LIMITS } from "@/lib/limits";
 import { requireProfile, requireUser } from "@/lib/session";
 import { getWorkouts } from "@/lib/workouts";
@@ -48,6 +49,8 @@ export async function saveWorkout(input: WorkoutInput): Promise<{ error?: string
 
   const [existing] = await db.select({ userId: workouts.userId }).from(workouts).where(eq(workouts.id, w.id));
   if (existing && existing.userId !== userId) return { error: "Тренировка не найдена" };
+
+  if (!existing && await isFull(workouts, userId, 10, eq(workouts.date, w.date))) return { error: "За один день можно записать до 10 тренировок" };
 
   const row = { name: w.name, date: w.date, durationSec: w.durationSec, mode: w.mode,
     notes: written.map((n) => ({ exerciseId: n.exerciseId, name: known.find((k) => k.id === n.exerciseId)!.name, text: n.text })) };

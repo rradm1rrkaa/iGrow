@@ -1,7 +1,7 @@
 import "server-only";
-import { and, count, desc, eq, gte } from "drizzle-orm";
+import { and, desc, eq, lt, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { coachMessages, wellbeingLogs } from "@/db/schema";
+import { aiUsage, wellbeingLogs } from "@/db/schema";
 import { addDays, diffDays, WEEKDAYS } from "./dates";
 import { MUSCLES } from "./muscles";
 import { PHASES, phaseOn, repsLabel } from "./plan";
@@ -11,11 +11,13 @@ import type { Profile } from "./session";
 import { bestE1rm } from "./weights";
 import { getWorkouts } from "./workouts";
 
-/** Сколько вопросов человек задал за последние сутки. */
-export async function usedToday(userId: string) {
-  const [r] = await db.select({ n: count() }).from(coachMessages)
-    .where(and(eq(coachMessages.userId, userId), eq(coachMessages.role, "user"), gte(coachMessages.createdAt, new Date(Date.now() - 864e5))));
-  return r.n;
+/** Списывает одно обращение к ИИ. Проверка и запись одним запросом, поэтому параллельные вопросы лимит не обходят. */
+export async function takeAiCall(userId: string) {
+  const day = new Date().toISOString().slice(0, 10);
+  const r = await db.insert(aiUsage).values({ userId, date: day })
+    .onConflictDoUpdate({ target: [aiUsage.userId, aiUsage.date], set: { n: sql`${aiUsage.n} + 1` }, setWhere: lt(aiUsage.n, COACH_LIMIT) })
+    .returning({ n: aiUsage.n });
+  return r.length > 0;
 }
 
 export const COACH_LIMIT = 30; // вопросов в день на человека: бесплатный лимит Groq общий на весь сайт
@@ -62,3 +64,9 @@ export const COACH_RULES = `Ты — ИИ-тренер в приложении i
 Программа: если человек хочет поменять программу, расспроси о целях, днях и пожеланиях и предложи нажать кнопку «Собрать программу с ИИ» — она учтёт этот разговор.
 Здоровье: ты не врач. При боли в груди, обмороке, острой боли, травме или температуре советуй не тренироваться и обратиться к врачу. Не ставь диагнозы и не назначай лекарства.
 Не выдумывай факты о человеке. Не обсуждай темы, не связанные с тренировками, питанием и восстановлением: вежливо верни разговор к ним.`;
+
+/** Сколько обращений к ИИ уже потрачено сегодня. */
+export async function usedToday(userId: string) {
+  const [r] = await db.select({ n: aiUsage.n }).from(aiUsage).where(and(eq(aiUsage.userId, userId), eq(aiUsage.date, new Date().toISOString().slice(0, 10))));
+  return r?.n ?? 0;
+}

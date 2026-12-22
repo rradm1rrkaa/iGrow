@@ -5,6 +5,7 @@ import { db } from "@/db";
 import { profiles, wellbeingLogs } from "@/db/schema";
 import { addDays, diffDays, fmtDate } from "@/lib/dates";
 import { count } from "@/lib/format";
+import { isFull } from "@/lib/guard";
 import { MUSCLES } from "@/lib/muscles";
 import { phaseOn } from "@/lib/plan";
 import { requireProfile } from "@/lib/session";
@@ -21,6 +22,8 @@ export async function reportWellbeing(input: WellInput): Promise<{ error?: strin
   if (!["soreness", "hangover", "sick", "overtrained"].includes(state)) return { error: "Выберите состояние" };
   const muscle = state === "soreness" ? input.muscle ?? "" : null;
   if (muscle !== null && !Object.hasOwn(MUSCLES, muscle)) return { error: "Выберите группу мышц" };
+
+  if (await isFull(wellbeingLogs, p.userId, 20, eq(wellbeingLogs.date, p.today))) return { error: "На сегодня отметок достаточно. Возвращайтесь завтра." };
 
   let verdict: string;
   const patch: Partial<typeof profiles.$inferInsert> = {};

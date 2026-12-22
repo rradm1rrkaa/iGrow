@@ -6,6 +6,7 @@ import { db } from "@/db";
 import { foodLogs, foods } from "@/db/schema";
 import { isDate } from "@/lib/dates";
 import { parseNum } from "@/lib/format";
+import { isFull } from "@/lib/guard";
 import { LIMITS } from "@/lib/limits";
 import { MEALS, type Meal } from "@/lib/nutrition";
 import { requireProfile, requireUser } from "@/lib/session";
@@ -18,6 +19,7 @@ export async function addFood(input: { date: string; meal: string; foodId: numbe
   if (!Object.hasOwn(MEALS, input.meal) || !Number.isInteger(input.foodId)) return { error: "Выберите приём пищи и продукт" };
   const [f] = await db.select().from(foods).where(and(eq(foods.id, input.foodId), or(isNull(foods.userId), eq(foods.userId, p.userId))));
   if (!f) return { error: "Продукт не найден" };
+  if (await isFull(foodLogs, p.userId, 60, eq(foodLogs.date, input.date))) return { error: "За один день можно записать до 60 продуктов" };
   const k = grams / 100;
   await db.insert(foodLogs).values({ userId: p.userId, date: input.date, meal: input.meal as Meal, foodId: f.id, name: f.name, grams, kcal: f.kcal * k, protein: f.protein * k, fat: f.fat * k, carbs: f.carbs * k });
   revalidatePath("/", "layout");
@@ -39,6 +41,7 @@ export async function createFood(v: { name: string; kcal: string; protein: strin
   if (kcal === null || protein === null || fat === null || carbs === null) return { error: "Заполните все четыре числа" };
   if (kcal > 900) return { error: "На 100 г не бывает больше 900 ккал" };
   if (protein + fat + carbs > 100.5) return { error: "Белки, жиры и углеводы вместе не могут весить больше 100 г" };
+  if (await isFull(foods, u.id, 300)) return { error: "Своих продуктов может быть до 300. Удалите лишние." };
   const [f] = await db.insert(foods).values({ userId: u.id, name, category: "Мои продукты", kcal, protein, fat, carbs }).returning({ id: foods.id });
   revalidatePath("/calories");
   return { id: f.id };

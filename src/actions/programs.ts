@@ -7,6 +7,7 @@ import { z } from "zod";
 import { TEMPLATES } from "@/data/templates";
 import { db } from "@/db";
 import { exercises, programDays, programExercises, programs } from "@/db/schema";
+import { isFull, isUuid } from "@/lib/guard";
 import { LIMITS } from "@/lib/limits";
 import { requireProfile, requireUser } from "@/lib/session";
 
@@ -32,6 +33,7 @@ function dayRows(programId: string, days: ProgramInput["days"]) {
 }
 
 async function create(userId: string, name: string, days: ProgramInput["days"]) {
+  if (await isFull(programs, userId, 50)) redirect("/program");
   const id = randomUUID();
   const { rows, items } = dayRows(id, days);
   await db.batch([
@@ -105,6 +107,7 @@ export async function saveProgram(id: string, input: ProgramInput): Promise<{ er
 
 export async function activateProgram(id: string) {
   const user = await requireUser();
+  if (!isUuid(id)) return;
   const [mine] = await db.select({ id: programs.id }).from(programs).where(own(id, user.id));
   if (!mine) return;
   await db.update(programs).set({ active: sql`${programs.id} = ${id}` }).where(eq(programs.userId, user.id));
@@ -113,6 +116,7 @@ export async function activateProgram(id: string) {
 
 export async function deleteProgram(id: string) {
   const user = await requireUser();
+  if (!isUuid(id)) return;
   await db.delete(programs).where(own(id, user.id));
   revalidatePath("/", "layout");
   redirect("/program");

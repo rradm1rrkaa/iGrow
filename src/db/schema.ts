@@ -158,3 +158,10 @@ export const coinEvents = pgTable("coin_events", {
   amount: integer("amount").notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [uniqueIndex("coin_events_user_key_uq").on(t.userId, t.key)]);
+
+// Обращения к ИИ по дням. Отдельно от переписки: очистка чата лимит не сбрасывает.
+export const aiUsage = pgTable("ai_usage", {
+  userId: owner(),
+  date: date("date").notNull(),
+  n: integer("n").notNull().default(1),
+}, (t) => [uniqueIndex("ai_usage_user_date_uq").on(t.userId, t.date)]);
