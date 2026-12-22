@@ -192,3 +192,5 @@ body:has([data-effect="effect-gold"]) .snow { --flake: #e5ab1c; }
 .garland circle:nth-of-type(3n) { fill: #35a86b; animation-delay: 1.2s; }
 @keyframes twinkle { 50% { opacity: .35; } }
 @media (prefers-reduced-motion: reduce) { .snow { display: none !important; } }
+/* На входе панель начинается от самого верха, гирлянда висит поверх неё */
+[data-theme^="newyear"] .auth-hero { margin-top: -1.25rem; padding-top: calc(4rem + var(--sat)); }
