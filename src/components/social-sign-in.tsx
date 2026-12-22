@@ -1,8 +1,5 @@
 "use client";
 import { useState } from "react";
-import { createAuthClient } from "@neon/auth/next";
-
-const client = createAuthClient();
 
 /** Вход через Google. После входа приложение само отправит нового человека на анкету. */
 export function SocialSignIn() {
@@ -12,8 +9,15 @@ export function SocialSignIn() {
     setBusy(true);
     setError("");
     try {
-      const { error } = await client.signIn.social({ provider: "google", callbackURL: "/" });
-      if (error) throw error;
+      // Свой запрос вместо клиента библиотеки: внутри рамки телефона она ждёт всплывающее окно,
+      // а браузер запрещает следить за окном Google. Поэтому открываем Google во всей вкладке.
+      const r = await fetch("/api/auth/sign-in/social", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ provider: "google", callbackURL: `${location.origin}/`, disableRedirect: true }),
+      });
+      const { url } = await r.json();
+      if (!r.ok || !url) throw new Error("no url");
+      top!.location.assign(url);
     } catch {
       setError("Не получилось открыть вход через Google. Попробуйте ещё раз.");
       setBusy(false);
