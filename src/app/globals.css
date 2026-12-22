@@ -53,13 +53,6 @@
 }
 
 /* Новогодние темы */
-[data-theme="newyear"] {
-  color-scheme: dark;
-  --bg: #0b1a1c; --surface: #14292b; --raised: #1f3a3c; --line: #2f5052;
-  --text: #f6f3e8; --muted: #a7bdb9;
-  --accent: #f2c14e; --on-accent: #1b1405; --accent-ink: #f2c14e;
-  --up: #6bd99a; --down: #ff8a7d; --danger: #ff8a7d;
-}
 [data-theme="newyear-red"] {
   color-scheme: dark;
   --bg: #160c0e; --surface: #251518; --raised: #372024; --line: #533136;
@@ -180,7 +173,7 @@ html[data-framed] { --sat: 54px; --sab: 22px; scrollbar-gutter: auto; scrollbar-
 html[data-framed] * { scrollbar-width: none; }
 .status-bar { position: fixed; inset: -2px 0 auto; z-index: 30; height: 56px; display: flex; align-items: center; justify-content: space-between; padding: 4px 34px 0 48px; font-weight: 700; pointer-events: none; }
 .brand { color: var(--text); }
-:is([data-theme="black"], [data-theme="lime"], [data-theme="violet"], [data-theme="night"], [data-theme="newyear"], [data-theme="newyear-red"]) .brand { color: var(--accent); }
+:is([data-theme="black"], [data-theme="lime"], [data-theme="violet"], [data-theme="night"], [data-theme="newyear-red"]) .brand { color: var(--accent); }
 
 /* Политика и соглашение */
 .legal article > :is(p, ul) { margin-top: .9rem; line-height: 1.6; }
