@@ -2,22 +2,29 @@ import { HeartPulse } from "lucide-react";
 import Link from "next/link";
 import { and, eq } from "drizzle-orm";
 import { ChangeBadge } from "@/components/change-badge";
+import { PlanProgress } from "@/components/plan-progress";
 import { Phrase } from "@/components/phrase";
 import { StartButton } from "@/components/start-button";
 import { db } from "@/db";
 import { foodLogs } from "@/db/schema";
+import { cycleOf } from "@/lib/cycle";
+import { getQuests } from "@/lib/coins";
+import { isHoliday } from "@/lib/themes";
+import { itemOf } from "@/data/shop";
 import { diffDays, fmtDate, mondayOf, WEEKDAYS, weekdayOf } from "@/lib/dates";
 import { count, fmt, plural } from "@/lib/format";
 import { dailyNorm, sumMacros } from "@/lib/nutrition";
-import { nextWorkout, PHASES, planFor, repsLabel, type DayPlan } from "@/lib/plan";
-import { getPlanContext } from "@/lib/programs";
+import { nextWorkout, PHASES, phaseOn, planFor, repsLabel, type DayPlan } from "@/lib/plan";
+import { getPlanContext, getWorkoutDates } from "@/lib/programs";
 import { setLabel } from "@/lib/progress";
 import { getProgress } from "@/lib/progress-data";
 
 export default async function Page() {
   const { profile: p, program, logs } = await getPlanContext();
-  const [progress, food] = await Promise.all([
+  const [progress, dates, quests, food] = await Promise.all([
     getProgress(p.userId),
+    getWorkoutDates(p.userId),
+    getQuests(p),
     db.select().from(foodLogs).where(and(eq(foodLogs.userId, p.userId), eq(foodLogs.date, p.today))),
   ]);
   const days = program?.days ?? [];
@@ -30,11 +37,18 @@ export default async function Page() {
   const record = points.filter((x) => x.change.kind === "up" || x.change.kind === "reps").sort((a, b) => b.date.localeCompare(a.date))[0];
   const norm = dailyNorm(p), eaten = sumMacros(food);
 
+  const cycle = program ? cycleOf(program.days, dates, p.deloadFrom, p.today) : null;
+  const title = itemOf(p.equipped.title);
+  const daily = quests.filter((q) => q.group === "day"), ready = quests.filter((q) => q.done && !q.claimed).length;
+  const toNewYear = diffDays(p.today, `${Number(p.today.slice(0, 4)) + 1}-01-01`);
+
   return (
     <div className="space-y-6">
       <header>
         <h1 className="h1 !text-5xl">Привет, {p.name}</h1>
+        {title && <p className="mt-1 font-bold text-accent-ink">{title.name}</p>}
         <Phrase />
+        {isHoliday() && <p className="mt-2 font-bold text-accent-ink">{toNewYear <= 31 ? `До Нового года ${count(toNewYear, "день", "дня", "дней")}. Встретим его сильнее!` : "С Новым годом! Пусть веса растут"}</p>}
       </header>
 
       {!program ? (
@@ -72,6 +86,13 @@ export default async function Page() {
           <Link href="/program" className="btn mt-2 w-full">Открыть программу</Link>
         </section>
       )}
+
+      {cycle && <PlanProgress cycle={cycle} deload={phaseOn(p, p.today) === "deload"} />}
+
+      <Link href="/shop" className="card flex items-center justify-between gap-4">
+        <span><b className="block">Задания дня</b><span className="text-sm text-muted">{ready ? "Награда ждёт, заберите гирьки" : "Выполняйте и получайте гирьки"}</span></span>
+        <span className="num flex-none text-5xl">{daily.filter((q) => q.done).length}/{daily.length}</span>
+      </Link>
 
       <section aria-label="Сводка" className="grid grid-cols-2 gap-3">
         <Link href="/history" className="card !p-4"><span className="num block text-6xl">{week}</span><span className="mt-2 block text-sm text-muted">{plural(week, "тренировка", "тренировки", "тренировок")} на этой неделе</span></Link>

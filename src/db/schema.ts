@@ -23,6 +23,8 @@ export const profiles = pgTable("profiles", {
   lightNext: boolean("light_next").notNull().default(false),
   deloadFrom: date("deload_from"),
   restOn: date("rest_on"),
+  // Купленные украшения, которые сейчас надеты
+  equipped: jsonb("equipped").$type<{ title?: string; icon?: string; effect?: string }>().notNull().default({}),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
@@ -146,3 +148,13 @@ export const coachMessages = pgTable("coach_messages", {
   content: text("content").notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [index("coach_messages_user_idx").on(t.userId, t.createdAt)]);
+
+// Журнал гирек: начисления с плюсом, покупки с минусом, баланс — сумма.
+// Ключ уникален для человека, поэтому одну награду нельзя забрать дважды.
+export const coinEvents = pgTable("coin_events", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  userId: owner(),
+  key: text("key").notNull(),
+  amount: integer("amount").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [uniqueIndex("coin_events_user_key_uq").on(t.userId, t.key)]);

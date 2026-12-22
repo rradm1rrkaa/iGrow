@@ -29,7 +29,7 @@ export default async function Page() {
           <h1 className="h1">{active.name}</h1>
           <p className="mb-4 mt-1 text-muted">Активная программа</p>
           <Link href={`/program/${active.id}`} className="btn btn-main mb-5 w-full">Изменить программу</Link>
-          {cycle && <PlanProgress cycle={cycle} deload={phaseOn(profile, profile.today) === "deload"} />}
+          {cycle && <div className="mb-5"><PlanProgress cycle={cycle} deload={phaseOn(profile, profile.today) === "deload"} /></div>}
           {active.days.length === 0 && <p className="card">В программе пока нет дней. Нажмите «Изменить программу» и добавьте первый.</p>}
           <ul className="space-y-3">
             {active.days.map((d) => (

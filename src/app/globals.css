@@ -52,6 +52,22 @@
   --up: #1b7a43; --down: #bb3524; --danger: #bb3524;
 }
 
+/* Новогодние темы */
+[data-theme="newyear"] {
+  color-scheme: dark;
+  --bg: #0b1a1c; --surface: #14292b; --raised: #1f3a3c; --line: #2f5052;
+  --text: #f6f3e8; --muted: #a7bdb9;
+  --accent: #f2c14e; --on-accent: #1b1405; --accent-ink: #f2c14e;
+  --up: #6bd99a; --down: #ff8a7d; --danger: #ff8a7d;
+}
+[data-theme="newyear-light"] {
+  color-scheme: light;
+  --bg: #eef4f8; --surface: #ffffff; --raised: #dfe9f0; --line: #c6d5df;
+  --text: #13212b; --muted: #506270;
+  --accent: #c8202f; --on-accent: #ffffff; --accent-ink: #ab1624;
+  --up: #17704a; --down: #ab1624; --danger: #ab1624;
+}
+
 @theme inline {
   --color-bg: var(--bg); --color-surface: var(--surface); --color-raised: var(--raised);
   --color-line: var(--line); --color-text: var(--text); --color-muted: var(--muted);
@@ -151,7 +167,7 @@ html[data-framed] { --sat: 54px; --sab: 22px; scrollbar-gutter: auto; scrollbar-
 html[data-framed] * { scrollbar-width: none; }
 .status-bar { position: fixed; inset: -2px 0 auto; z-index: 30; height: 56px; display: flex; align-items: center; justify-content: space-between; padding: 4px 34px 0 48px; font-weight: 700; pointer-events: none; }
 .brand { color: var(--text); }
-:is([data-theme="black"], [data-theme="lime"], [data-theme="violet"], [data-theme="night"]) .brand { color: var(--accent); }
+:is([data-theme="black"], [data-theme="lime"], [data-theme="violet"], [data-theme="night"], [data-theme="newyear"]) .brand { color: var(--accent); }
 
 /* Политика и соглашение */
 .legal article > :is(p, ul) { margin-top: .9rem; line-height: 1.6; }
@@ -159,3 +175,20 @@ html[data-framed] * { scrollbar-width: none; }
 .legal article ul { padding-left: 1.25rem; list-style: disc; }
 .legal article li + li { margin-top: .4rem; }
 .legal article li::marker { color: var(--accent-ink); }
+
+/* Снег и гирлянда: видны в новогодних темах, снег ещё и как покупка */
+.snow, .garland { display: none; pointer-events: none; }
+[data-theme^="newyear"] .snow, body:has([data-effect]) .snow { display: block; position: fixed; inset: 0; z-index: 15; overflow: hidden; }
+.snow { --flake: #ffffff; }
+[data-theme="white"] .snow, [data-theme$="-light"] .snow { --flake: #9dbad0; }
+body:has([data-effect="effect-gold"]) .snow { --flake: #e5ab1c; }
+.snow i { position: absolute; top: -12px; border-radius: 50%; background: var(--flake); animation: fall linear infinite; }
+@keyframes fall { to { transform: translate3d(24px, 104vh, 0); } }
+[data-theme^="newyear"] .garland { display: block; position: absolute; inset: var(--sat) 0 auto; height: 30px; width: 100%; z-index: 5; }
+[data-theme^="newyear"]:not([data-stage]) body { padding-top: 1.25rem; }
+.garland circle { animation: twinkle 1.8s ease-in-out infinite; }
+.garland circle:nth-of-type(3n + 1) { fill: #e5383b; }
+.garland circle:nth-of-type(3n + 2) { fill: #f2c14e; animation-delay: .6s; }
+.garland circle:nth-of-type(3n) { fill: #35a86b; animation-delay: 1.2s; }
+@keyframes twinkle { 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .snow { display: none !important; } }

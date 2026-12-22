@@ -4,7 +4,7 @@ import { count } from "@/lib/format";
 
 export function PlanProgress({ cycle: c, deload }: { cycle: Cycle; deload: boolean }) {
   return (
-    <section className="card mb-5" aria-label="Прогресс плана">
+    <section className="card" aria-label="Прогресс плана">
       <div className="flex items-end justify-between gap-3">
         <div className="min-w-0"><p className="font-bold">Неделя {c.week} из {c.weeks}{deload && ", разгрузочная"}</p>
           <p className="mt-0.5 text-sm text-muted">{c.left ? `На этой неделе осталось: ${count(c.left, "тренировка", "тренировки", "тренировок")}` : "Тренировки этой недели позади"}</p></div>

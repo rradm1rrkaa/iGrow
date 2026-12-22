@@ -3,6 +3,7 @@ import { Golos_Text, Sofia_Sans_Extra_Condensed } from "next/font/google";
 import { cookies } from "next/headers";
 import { getTheme } from "@/lib/themes";
 import { DesktopStage, stageScript } from "@/components/desktop-stage";
+import { Festive } from "@/components/festive";
 import { Pwa } from "@/components/pwa";
 import "./globals.css";
 
@@ -28,6 +29,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html lang="ru" data-theme={theme.id} suppressHydrationWarning className={`${body.variable} ${num.variable} antialiased`}>
       <body className="min-h-dvh">
         <script dangerouslySetInnerHTML={{ __html: stageScript }} />
+        <Festive />
         <DesktopStage>{children}</DesktopStage>
         <Pwa />
       </body>

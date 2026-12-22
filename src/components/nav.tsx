@@ -1,7 +1,9 @@
 "use client";
-import { ChartNoAxesColumnIncreasing, ClipboardList, Dumbbell, Flame, House, MessageCircleQuestion, UserRound } from "lucide-react";
+import { ProfileIcon } from "./shop-icon";
+import { ChartNoAxesColumnIncreasing, ClipboardList, Dumbbell, Flame, House, MessageCircleQuestion, Weight } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import type { Equipped } from "@/data/shop";
 import { ThemeToggle } from "./theme";
 
 const items = [
@@ -12,18 +14,20 @@ const items = [
   { href: "/calories", label: "Калории", Icon: Flame },
 ];
 
-export function Shell({ children, theme }: { children: React.ReactNode; theme: string }) {
+export function Shell({ children, theme, coins, equipped }: { children: React.ReactNode; theme: string; coins: number; equipped: Equipped }) {
   const path = usePathname();
   // В тренировке всё внимание подходу: ни шапки, ни вкладок
   if (path === "/workout") return <main className="mx-auto max-w-[560px] px-4 pb-8 pt-[calc(.75rem+var(--sat))]">{children}</main>;
   return (
     <>
+      {equipped.effect && <span hidden data-effect={equipped.effect} />}
       <header className="mx-auto flex max-w-[560px] items-center justify-between px-4 pt-[calc(.75rem+var(--sat))]">
         <Link href="/" className="num py-2 text-3xl text-accent-ink">iGrow</Link>
         <div className="flex gap-2">
+          <Link href="/shop" className={`btn btn-sm num !px-3 !text-xl ${path === "/shop" ? "btn-main" : "!bg-surface"}`} aria-label={`Гирьки: ${coins}. Задания и магазин`} aria-current={path === "/shop" ? "page" : undefined}><Weight size={18} aria-hidden />{coins}</Link>
           <ThemeToggle current={theme} />
           <Link href="/coach" className={`icon-btn ${path === "/coach" ? "bg-accent !text-on-accent" : "bg-surface"}`} aria-label="ИИ-тренер" aria-current={path === "/coach" ? "page" : undefined}><MessageCircleQuestion size={22} aria-hidden /></Link>
-          <Link href="/profile" className="icon-btn bg-surface" aria-label="Профиль"><UserRound size={22} aria-hidden /></Link>
+          <Link href="/profile" className="icon-btn bg-surface" aria-label="Профиль"><ProfileIcon id={equipped.icon} /></Link>
         </div>
       </header>
       <main className="mx-auto max-w-[560px] px-4 pb-[calc(7rem+var(--sab))] pt-4">{children}</main>

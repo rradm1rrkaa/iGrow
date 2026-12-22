@@ -7,6 +7,7 @@ import { ActionButton } from "@/components/action-button";
 import { ProfileForm } from "@/components/profile-form";
 import { Spotlight } from "@/components/spotlight";
 import { ThemePicker } from "@/components/theme";
+import { itemOf } from "@/data/shop";
 import { getPrograms } from "@/lib/programs";
 import { requireProfile, requireUser } from "@/lib/session";
 import { getTheme } from "@/lib/themes";
@@ -17,13 +18,16 @@ const str = (n: number) => String(n).replace(".", ",");
 export default async function Page() {
   const p = await requireProfile();
   const user = await requireUser();
+  const title = itemOf(p.equipped.title);
   const jar = await cookies();
   const plans = await getPrograms(p.userId);
   return (
     <div className="space-y-8">
       <header>
         <h1 className="h1">Профиль</h1>
+        {title && <p className="mt-1 font-bold text-accent-ink">{title.name}</p>}
         <p className="mt-1 break-all text-muted">{user.email}</p>
+        <Link href="/shop" className="btn mt-4 w-full">Гирьки: задания и магазин</Link>
       </header>
       <section>
         <h2 className="h2 mb-3">Тема</h2>
