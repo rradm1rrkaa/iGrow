@@ -61,3 +61,28 @@ export function SnowToggle({ initial }: { initial: boolean }) {
     </button>
   );
 }
+
+/** Цвета на экране входа: пять кружков и солнце/луна. Светлый или тёмный вид при смене цвета сохраняется. */
+const FAMILIES = [["newyear-red", "newyear-light", "Красный"], ["black", "white", "Жёлтый"], ["lime", "lime-light", "Зелёный"], ["violet", "violet-light", "Фиолетовый"], ["night", "night", "Синий с янтарём"]] as const;
+export function ThemeDots({ current }: { current: string }) {
+  const t = useTheme(current);
+  return (
+    <div role="group" aria-label="Цвет темы" className="flex items-center rounded-full bg-surface p-1">
+      {FAMILIES.map(([dark, light, name]) => {
+        const id = t.dark ? dark : light, on = t.id === dark || t.id === light, x = getTheme(id);
+        return (
+          <button key={dark} type="button" aria-label={name} aria-pressed={on} onClick={() => apply(id)} className="grid size-11 place-items-center rounded-full">
+            <svg viewBox="0 0 32 32" className="size-7" aria-hidden>
+              {on && <circle cx="16" cy="16" r="15" fill="none" stroke="var(--text)" strokeWidth="2" />}
+              <circle cx="16" cy="16" r="11" fill={dark === "night" ? "#24407f" : x.accent} />
+              {dark === "night" && <path d="M16 5a11 11 0 0 1 0 22z" fill={x.accent} />}
+            </svg>
+          </button>
+        );
+      })}
+      <button type="button" className="grid size-11 place-items-center rounded-full text-muted" aria-label={t.dark ? "Включить светлую тему" : "Включить тёмную тему"} onClick={() => apply(t.pair)}>
+        {t.dark ? <Sun size={22} aria-hidden /> : <Moon size={22} aria-hidden />}
+      </button>
+    </div>
+  );
+}

@@ -13,7 +13,7 @@ export function AuthEntry({ children, initial = false }: { children: React.React
   // После раскрытия сразу можно печатать; на странице, открытой с формой, фокус не трогаем
   useEffect(() => {
     if (!open || initial) return;
-    const t = setTimeout(() => form.current?.querySelector("input")?.focus(), 60);
+    const t = setTimeout(() => form.current?.querySelector<HTMLInputElement>("input:not([type=hidden])")?.focus(), 60);
     return () => clearTimeout(t);
   }, [open, initial]);
   async function google() {

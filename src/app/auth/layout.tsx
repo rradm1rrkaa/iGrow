@@ -1,11 +1,16 @@
+import { cookies } from "next/headers";
 import Link from "next/link";
 import { Quote } from "@/components/quote";
+import { ThemeDots } from "@/components/theme";
+import { getTheme, themeCookie } from "@/lib/themes";
 
-export default function AuthLayout({ children }: { children: React.ReactNode }) {
+export default async function AuthLayout({ children }: { children: React.ReactNode }) {
+  const theme = getTheme((await cookies()).get(themeCookie())?.value).id;
   return (
     <main className="auth-screen relative mx-auto flex min-h-dvh max-w-[560px] flex-col overflow-hidden">
       <div className="aurora" aria-hidden><i /><i /><i /></div>
-      <header className="relative mt-auto px-6 pt-[calc(3.5rem+var(--sat))] text-center">
+      <div className="relative flex justify-center px-4 pt-[calc(2.25rem+var(--sat))]"><ThemeDots current={theme} /></div>
+      <header className="relative mt-auto px-6 pt-8 text-center">
         <p className="num text-[5.5rem] leading-none">iGrow</p>
         <Quote className="mx-auto mt-3 max-w-[30ch] font-semibold" />
       </header>
