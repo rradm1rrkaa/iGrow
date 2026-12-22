@@ -17,3 +17,5 @@ export function isHoliday(d = new Date()) {
   const m = d.getUTCMonth(), day = d.getUTCDate();
   return (m === 11 && day >= 15) || (m === 0 && day <= 14);
 }
+/** В праздники выбор хранится отдельно: новогодняя тема встречает всех, а после них возвращается прежняя. */
+export const themeCookie = () => (isHoliday() ? "theme-newyear" : "theme");

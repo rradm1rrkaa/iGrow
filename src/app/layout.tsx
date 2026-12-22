@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Golos_Text, Sofia_Sans_Extra_Condensed } from "next/font/google";
 import { cookies } from "next/headers";
-import { getTheme } from "@/lib/themes";
+import { getTheme, themeCookie } from "@/lib/themes";
 import { DesktopStage, stageScript } from "@/components/desktop-stage";
 import { Festive } from "@/components/festive";
 import { Pwa } from "@/components/pwa";
@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, title: "iGrow", statusBarStyle: "default" },
 };
 
-const currentTheme = async () => getTheme((await cookies()).get("theme")?.value);
+const currentTheme = async () => getTheme((await cookies()).get(themeCookie())?.value);
 
 export async function generateViewport(): Promise<Viewport> {
   return { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: (await currentTheme()).bg };

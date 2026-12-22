@@ -10,7 +10,7 @@ import { parseNum } from "@/lib/format";
 import { isUuid } from "@/lib/guard";
 import { ACTIVITY, GOALS, type Activity, type Goal } from "@/lib/profile";
 import { requireProfile, requireUser } from "@/lib/session";
-import { THEMES } from "@/lib/themes";
+import { themeCookie, THEMES } from "@/lib/themes";
 
 export type ProfileState = { error?: string; ok?: string; values?: Record<string, string> };
 
@@ -49,7 +49,7 @@ export async function saveProfile(_: ProfileState, form: FormData): Promise<Prof
 
 export async function setTheme(id: string) {
   if (!THEMES.some((t) => t.id === id)) return;
-  (await cookies()).set("theme", id, { maxAge: 60 * 60 * 24 * 365, sameSite: "lax", path: "/" });
+  (await cookies()).set(themeCookie(), id, { maxAge: 60 * 60 * 24 * 365, sameSite: "lax", path: "/" });
 }
 
 export async function saveBodyWeight(date: string, kgRaw: string): Promise<{ error?: string }> {
