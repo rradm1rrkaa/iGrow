@@ -17,7 +17,7 @@ export function AuthForm({ action, submit, pendingText, email, password, token, 
         <div>
           <label className="label" htmlFor="email">Email</label>
           <input className="input" id="email" name="email" type="email" maxLength={254} autoComplete="email" required defaultValue={state.email} key={state.email} aria-invalid={state.taken} aria-describedby={state.taken ? "taken" : undefined} />
-          {state.taken && <p id="taken" role="alert" className="mt-2 text-danger">Эта почта уже занята. <Link className="link" href="/auth/sign-in">Войдите</Link> или <Link className="link" href="/auth/forgot-password">восстановите пароль</Link>.</p>}
+          {state.taken && <p id="taken" role="alert" className="mt-2 text-danger">Эта почта уже занята. <Link className="link" href="/auth/sign-in?mail=1">Войдите</Link> или <Link className="link" href="/auth/forgot-password">восстановите пароль</Link>.</p>}
         </div>
       )}
       {password && (

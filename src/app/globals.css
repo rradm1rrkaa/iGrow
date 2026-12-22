@@ -153,9 +153,15 @@ dialog.sheet[open] { animation: rise .2s ease-out; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 
-/* Экран входа: фото в цвете темы, которое уходит в фон */
-.auth-hero { position: relative; overflow: hidden; padding: calc(3rem + var(--sat)) 1.5rem 2.25rem; border-radius: 0 0 2rem 2rem; background: var(--accent); color: var(--on-accent); }
-.auth-plate { position: absolute; top: -18%; right: -30%; width: 88%; opacity: .16; animation: spin 90s linear infinite; }
+/* Экран входа: мягкое свечение в цветах темы, кнопки внизу */
+.aurora { position: absolute; inset: 0 0 auto; height: 72%; overflow: hidden; pointer-events: none; transition: opacity .4s ease; -webkit-mask-image: linear-gradient(#000 45%, transparent); mask-image: linear-gradient(#000 45%, transparent); }
+.aurora i { position: absolute; border-radius: 50%; filter: blur(48px); animation: drift 14s ease-in-out infinite alternate; }
+.aurora i:nth-child(1) { width: 95%; height: 46%; left: -30%; top: 4%; background: var(--accent); opacity: .8; }
+.aurora i:nth-child(2) { width: 90%; height: 36%; right: -35%; top: -6%; background: color-mix(in oklab, var(--accent) 35%, var(--up)); opacity: .7; animation-delay: -5s; }
+.aurora i:nth-child(3) { width: 80%; height: 30%; left: 28%; top: 36%; background: color-mix(in oklab, var(--accent) 25%, var(--danger)); opacity: .6; animation-delay: -9s; }
+@keyframes drift { to { transform: translate3d(12%, 10%, 0) rotate(14deg) scale(1.12); } }
+.auth-screen:has(.collapse-grid.is-open) .aurora { opacity: .45; }
+[data-theme^="newyear"] .auth-screen { margin-top: -1.25rem; }
 @keyframes spin { to { transform: rotate(1turn); } }
 .auth-form { animation: appear .45s cubic-bezier(.2, .7, .2, 1); }
 
@@ -199,6 +205,4 @@ body:has([data-effect="effect-gold"]) .snow { --flake: #e5ab1c; }
 .garland circle:nth-of-type(3n) { fill: #35a86b; animation-delay: 1.2s; }
 @keyframes twinkle { 50% { opacity: .35; } }
 @media (prefers-reduced-motion: reduce) { .snow { display: none !important; } }
-/* На входе панель начинается от самого верха, гирлянда висит поверх неё */
-[data-theme^="newyear"] .auth-hero { margin-top: -1.25rem; padding-top: calc(4rem + var(--sat)); }
 html[data-snow="off"] .snow { display: none !important; }
