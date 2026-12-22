@@ -1,6 +1,7 @@
 /** pair: куда ведёт кнопка «солнце/луна». */
 export const THEMES = [
   { id: "newyear", name: "Новогодняя ночь", bg: "#0b1a1c", accent: "#f2c14e", dark: true, pair: "newyear-light" },
+  { id: "newyear-red", name: "Красная ночь", bg: "#160c0e", accent: "#d92d3a", dark: true, pair: "newyear-light" },
   { id: "newyear-light", name: "Снежное утро", bg: "#eef4f8", accent: "#c8202f", dark: false, pair: "newyear" },
   { id: "white", name: "Жёлто-белая", bg: "#f5f4ee", accent: "#ffd60a", dark: false, pair: "black" },
   { id: "black", name: "Жёлто-чёрная", bg: "#0e0e0b", accent: "#ffd60a", dark: true, pair: "white" },

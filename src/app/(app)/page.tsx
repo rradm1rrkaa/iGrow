@@ -44,6 +44,8 @@ export default async function Page() {
 
   return (
     <div className="space-y-6">
+      {cycle && <PlanProgress cycle={cycle} deload={phaseOn(p, p.today) === "deload"} />}
+
       <header>
         <h1 className="h1 !text-5xl">Привет, {p.name}</h1>
         {title && <p className="mt-1 font-bold text-accent-ink">{title.name}</p>}
@@ -86,8 +88,6 @@ export default async function Page() {
           <Link href="/program" className="btn mt-2 w-full">Открыть программу</Link>
         </section>
       )}
-
-      {cycle && <PlanProgress cycle={cycle} deload={phaseOn(p, p.today) === "deload"} />}
 
       <Link href="/shop" className="card flex items-center justify-between gap-4">
         <span><b className="block">Задания дня</b><span className="text-sm text-muted">{ready ? "Награда ждёт, заберите гирьки" : "Выполняйте и получайте гирьки"}</span></span>

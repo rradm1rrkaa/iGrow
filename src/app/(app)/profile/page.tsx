@@ -8,7 +8,7 @@ import { ActionButton } from "@/components/action-button";
 import { GoogleLink } from "@/components/google-link";
 import { ProfileForm } from "@/components/profile-form";
 import { Spotlight } from "@/components/spotlight";
-import { ThemePicker } from "@/components/theme";
+import { SnowToggle, ThemePicker } from "@/components/theme";
 import { itemOf } from "@/data/shop";
 import { db } from "@/db";
 import { authAccount, authUser } from "@/db/auth-schema";
@@ -41,6 +41,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ g
       <section>
         <h2 className="h2 mb-3">Тема</h2>
         <ThemePicker current={getTheme(jar.get(themeCookie())?.value).id} />
+        <SnowToggle initial={jar.get("snow")?.value !== "off"} />
       </section>
       <section>
         <h2 className="h2 mb-3">Мои планы</h2>

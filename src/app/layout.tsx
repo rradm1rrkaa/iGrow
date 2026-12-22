@@ -25,8 +25,9 @@ export async function generateViewport(): Promise<Viewport> {
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const theme = await currentTheme();
+  const snow = (await cookies()).get("snow")?.value === "off" ? "off" : "on";
   return (
-    <html lang="ru" data-theme={theme.id} suppressHydrationWarning className={`${body.variable} ${num.variable} antialiased`}>
+    <html lang="ru" data-snow={snow} data-theme={theme.id} suppressHydrationWarning className={`${body.variable} ${num.variable} antialiased`}>
       <body className="min-h-dvh">
         <script dangerouslySetInnerHTML={{ __html: stageScript }} />
         <Festive />

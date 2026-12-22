@@ -1,6 +1,6 @@
 "use client";
 import { ProfileIcon } from "./shop-icon";
-import { ChartNoAxesColumnIncreasing, ClipboardList, Dumbbell, Flame, House, MessageCircleQuestion, Weight } from "lucide-react";
+import { ChartNoAxesColumnIncreasing, ClipboardList, Dumbbell, Flame, House, MessageCircleQuestion } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { Equipped } from "@/data/shop";
@@ -24,7 +24,7 @@ export function Shell({ children, theme, coins, equipped }: { children: React.Re
       <header className="mx-auto flex max-w-[560px] items-center justify-between px-4 pt-[calc(.75rem+var(--sat))]">
         <Link href="/" className="num py-2 text-3xl text-accent-ink">iGrow</Link>
         <div className="flex gap-2">
-          <Link href="/shop" className={`btn btn-sm num !px-3 !text-xl ${path === "/shop" ? "btn-main" : "!bg-surface"}`} aria-label={`Гирьки: ${coins}. Задания и магазин`} aria-current={path === "/shop" ? "page" : undefined}><Weight size={18} aria-hidden />{coins}</Link>
+          <Link href="/shop" className={`btn btn-sm num !px-3 !text-xl ${path === "/shop" ? "btn-main" : "!bg-surface"}`} aria-label={`Гирьки: ${coins}. Задания и магазин`} aria-current={path === "/shop" ? "page" : undefined}><Dumbbell size={18} aria-hidden />{coins}</Link>
           <ThemeToggle current={theme} />
           <Link href="/coach" className={`icon-btn ${path === "/coach" ? "bg-accent !text-on-accent" : "bg-surface"}`} aria-label="ИИ-тренер" aria-current={path === "/coach" ? "page" : undefined}><MessageCircleQuestion size={22} aria-hidden /></Link>
           <Link href="/profile" className="icon-btn bg-surface" aria-label="Профиль"><ProfileIcon id={equipped.icon} /></Link>

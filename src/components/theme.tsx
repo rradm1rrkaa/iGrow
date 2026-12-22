@@ -1,7 +1,7 @@
 "use client";
 import { Moon, Sun } from "lucide-react";
-import { useSyncExternalStore } from "react";
-import { setTheme } from "@/actions/profile";
+import { useState, useSyncExternalStore } from "react";
+import { setSnow, setTheme } from "@/actions/profile";
 import { getTheme, THEMES } from "@/lib/themes";
 
 const listeners = new Set<() => void>();
@@ -42,5 +42,22 @@ export function ThemePicker({ current }: { current: string }) {
         </button>
       ))}
     </div>
+  );
+}
+
+/** Снег можно выключить, не меняя тему. */
+export function SnowToggle({ initial }: { initial: boolean }) {
+  const [on, setOn] = useState(initial);
+  return (
+    <button type="button" role="switch" aria-checked={on} className="card mt-3 flex w-full items-center justify-between gap-3 !py-4 text-left font-semibold" onClick={() => {
+      const next = !on;
+      setOn(next);
+      document.documentElement.dataset.snow = next ? "on" : "off";
+      if (parent !== self) parent.document.documentElement.dataset.snow = next ? "on" : "off";
+      setSnow(next).catch(() => { /* без сети держится до перезагрузки */ });
+    }}>
+      Падающий снег
+      <span className={`flex h-8 w-14 flex-none rounded-full p-1 ${on ? "justify-end bg-accent" : "justify-start bg-raised"}`} aria-hidden><span className={`size-6 rounded-full ${on ? "bg-on-accent" : "bg-muted"}`} /></span>
+    </button>
   );
 }

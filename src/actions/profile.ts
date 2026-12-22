@@ -52,6 +52,10 @@ export async function setTheme(id: string) {
   (await cookies()).set(themeCookie(), id, { maxAge: 60 * 60 * 24 * 365, sameSite: "lax", path: "/" });
 }
 
+export async function setSnow(on: boolean) {
+  (await cookies()).set("snow", on ? "on" : "off", { maxAge: 60 * 60 * 24 * 365, sameSite: "lax", path: "/" });
+}
+
 export async function saveBodyWeight(date: string, kgRaw: string): Promise<{ error?: string }> {
   const profile = await requireProfile();
   const kg = parseNum(kgRaw);
