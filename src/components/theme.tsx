@@ -1,5 +1,5 @@
 "use client";
-import { Moon, Sun } from "lucide-react";
+import { Moon, Palette, Sun, X } from "lucide-react";
 import { useState, useSyncExternalStore } from "react";
 import { setSnow, setTheme } from "@/actions/profile";
 import { getTheme, THEMES } from "@/lib/themes";
@@ -66,8 +66,10 @@ export function SnowToggle({ initial }: { initial: boolean }) {
 const FAMILIES = [["newyear-red", "newyear-light", "Красный"], ["black", "white", "Жёлтый"], ["lime", "lime-light", "Зелёный"], ["violet", "violet-light", "Фиолетовый"], ["night", "night", "Синий с янтарём"]] as const;
 export function ThemeDots({ current }: { current: string }) {
   const t = useTheme(current);
+  const [open, setOpen] = useState(false);
+  if (!open) return <button type="button" className="icon-btn bg-surface" aria-label="Сменить тему" aria-expanded={false} onClick={() => setOpen(true)}><Palette size={22} aria-hidden /></button>;
   return (
-    <div role="group" aria-label="Цвет темы" className="flex items-center rounded-full bg-surface p-1">
+    <div role="group" aria-label="Цвет темы" className="appear flex items-center rounded-full bg-surface p-1">
       {FAMILIES.map(([dark, light, name]) => {
         const id = t.dark ? dark : light, on = t.id === dark || t.id === light, x = getTheme(id);
         return (
@@ -83,6 +85,7 @@ export function ThemeDots({ current }: { current: string }) {
       <button type="button" className="grid size-11 place-items-center rounded-full text-muted" aria-label={t.dark ? "Включить светлую тему" : "Включить тёмную тему"} onClick={() => apply(t.pair)}>
         {t.dark ? <Sun size={22} aria-hidden /> : <Moon size={22} aria-hidden />}
       </button>
+      <button type="button" className="grid h-11 w-9 place-items-center rounded-full text-muted" aria-label="Закрыть выбор темы" onClick={() => setOpen(false)}><X size={20} aria-hidden /></button>
     </div>
   );
 }

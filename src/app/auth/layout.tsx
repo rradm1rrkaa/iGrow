@@ -9,7 +9,7 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
   return (
     <main className="auth-screen relative mx-auto flex min-h-dvh max-w-[560px] flex-col overflow-hidden">
       <div className="aurora" aria-hidden><i /><i /><i /></div>
-      <div className="relative flex justify-center px-4 pt-[calc(2.25rem+var(--sat))]"><ThemeDots current={theme} /></div>
+      <div className="relative flex justify-end px-4 pt-[calc(2.25rem+var(--sat))]"><ThemeDots current={theme} /></div>
       <header className="relative mt-auto px-6 pt-8 text-center">
         <p className="num text-[5.5rem] leading-none">iGrow</p>
         <Quote className="mx-auto mt-3 max-w-[30ch] font-semibold" />
